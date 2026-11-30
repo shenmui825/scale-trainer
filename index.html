@@ -387,7 +387,7 @@ body[data-mode=jam] .app>section.panel:not(.mode-jam){display:none!important}
 <body>
 <nav class="tabs rail" aria-label="Menu"><div class="rlogo" aria-hidden="true">VJ</div><button class="tab" id="tabTuner" title="Tuner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M5 8l2 2M19 8l-2 2"/><path d="M4 18a8 8 0 0 1 16 0"/><path d="M12 18l3-5"/></svg><span>Tuner</span></button><button class="tab" id="tabPractice" title="Latihan scale"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg><span>Latihan</span></button><button class="tab" id="tabJam" title="Jam dengan Spotify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="3" y="14" width="4" height="6" rx="1"/><rect x="17" y="14" width="4" height="6" rx="1"/></svg><span>Jam</span></button><button class="tab" id="tabProg" title="Kemajuan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h16"/><path d="M7 15l4-4 3 3 5-6"/></svg><span>Kemajuan</span></button><button class="tab" id="tabNota" title="Informasi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h6"/></svg><span>Informasi</span></button></nav>
 <div class="app">
-<header><h1 id="appTitle">🎸 Video Jamming</h1><span id="status" class="chip">Input belum disambung</span></header>
+<header><h1 id="appTitle">🎸 Video Jamming</h1><span id="status" class="chip">Input belum disambung</span><button id="btnInstall" type="button" style="display:none;margin-left:8px;background:#f5b301;color:#1a1200;border:0;border-radius:10px;padding:8px 12px;font-weight:800;min-height:40px;cursor:pointer">⬇ Pasang ikon</button></header>
 
 
 <section class="panel" id="inPanel">
@@ -627,7 +627,7 @@ registerProcessor('det', Det);
 </script>
 
 <script id="main">
-const VER="1.0.0 (30 Nov 2026)";
+const VER="1.0.1 (30 Nov 2026)";
 const IS_TOUCHDEV=(()=>{ try{ if(navigator.userAgentData&&navigator.userAgentData.mobile) return true; }catch(e){} const ua=navigator.userAgent||''; if(/Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|Kindle/i.test(ua)) return true; if(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1) return true; return false; })();
 document.body.classList.toggle('touchdev',IS_TOUCHDEV);
 const VER_STAGE=/^0\./.test(VER)?"Draf":"Final";
@@ -1856,6 +1856,25 @@ $('balTest').onclick=async()=>{
 })();
 
 
+
+// ---------- Pasang ikon (PWA) ----------
+(function(){
+  const btn=$('btnInstall'); let dp=null;
+  const standalone=()=>matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  if(standalone()) return;
+  btn.style.display='inline-block';
+  window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); dp=e; btn.style.display='inline-block'; });
+  window.addEventListener('appinstalled',()=>{ btn.style.display='none'; toast('Ikon Video Jamming dah dipasang.'); });
+  btn.onclick=async()=>{
+    if(dp){ dp.prompt(); const r=await dp.userChoice; dp=null; if(r.outcome!=='accepted') toast('Pemasangan dibatalkan.'); return; }
+    const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+    const sams=/SamsungBrowser/.test(navigator.userAgent);
+    toast(ios?'Tekan butang Kongsi (□↑) di Safari, kemudian "Add to Home Screen".'
+      : sams?'Tekan menu ☰ di bawah, kemudian "Tambah halaman ke" → "Skrin utama".'
+      : IS_TOUCHDEV?'Tekan ⋮ di kanan atas Chrome, kemudian "Tambah ke skrin utama" → "Pasang".'
+      : 'Klik ikon pasang di hujung kanan bar alamat, atau ⋮ → "Cast, save and share" → "Install page as app".',9000);
+  };
+})();
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('verFoot').textContent='Video Jamming · versi '+VER+' · '+VER_STAGE;
 if(window.innerWidth<=900) $('btnGo').textContent='▶ Mula';
