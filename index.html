@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Video Jamming</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#050d1f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Video Jamming">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{--bg:#050d1f;--glass:rgba(255,255,255,.045);--line:rgba(255,255,255,.09);--text:#f2f6ff;--muted:#9db4e0;
 --accent:#2f7bd0;--accent2:#dba111;--ok:#2ecc71;--early:#4cc9f0;--late:#ff9f1c;--wrong:#ff4d6d;--miss:#6b7280;--panel2:rgba(255,255,255,.07)}
@@ -619,7 +627,7 @@ registerProcessor('det', Det);
 </script>
 
 <script id="main">
-const VER="0.13.0 (26 Nov 2026)";
+const VER="1.0.0 (30 Nov 2026)";
 const IS_TOUCHDEV=(()=>{ try{ if(navigator.userAgentData&&navigator.userAgentData.mobile) return true; }catch(e){} const ua=navigator.userAgent||''; if(/Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|Kindle/i.test(ua)) return true; if(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1) return true; return false; })();
 document.body.classList.toggle('touchdev',IS_TOUCHDEV);
 const VER_STAGE=/^0\./.test(VER)?"Draf":"Final";
@@ -1848,6 +1856,7 @@ $('balTest').onclick=async()=>{
 })();
 
 
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('verFoot').textContent='Video Jamming · versi '+VER+' · '+VER_STAGE;
 if(window.innerWidth<=900) $('btnGo').textContent='▶ Mula';
 
