@@ -627,7 +627,7 @@ registerProcessor('det', Det);
 </script>
 
 <script id="main">
-const VER="1.0.1 (30 Nov 2026)";
+const VER="1.0.2 (30 Nov 2026)";
 const IS_TOUCHDEV=(()=>{ try{ if(navigator.userAgentData&&navigator.userAgentData.mobile) return true; }catch(e){} const ua=navigator.userAgent||''; if(/Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|Kindle/i.test(ua)) return true; if(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1) return true; return false; })();
 document.body.classList.toggle('touchdev',IS_TOUCHDEV);
 const VER_STAGE=/^0\./.test(VER)?"Draf":"Final";
@@ -825,10 +825,12 @@ function onSeqChange(){
 }
 
 // ---------- Fretboard ----------
-const X0=76, FW=51, SY=i=>22+i*37;
+const X0=76, FW=51; let BSP=37, BK=1; const SY=i=>22+i*BSP, SYH=i=>22+i*37;
+function boardBig(){ return window.innerWidth>900 && S.view==='board'; }
 const fx=f=>f===0?X0-24:X0+(f-0.5)*FW;
 function buildBoard(){
   const svg=$('board'); let h='';
+  BSP=boardBig()?64:37; BK=boardBig()?1.4:1; svg.setAttribute('viewBox','0 0 960 '+Math.round(SY(5)+63*BK));
   const bx=X0, bw=FW*FRETS, by=6, bh=SY(5)-by+16;
   h+=`<defs>
    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3322"/><stop offset=".5" stop-color="#3a2718"/><stop offset="1" stop-color="#2b1c11"/></linearGradient>
@@ -845,10 +847,10 @@ function buildBoard(){
     const w=1+s*0.55, y=SY(s);
     h+=`<line x1="${X0-46}" x2="${X0+bw}" y1="${y+2}" y2="${y+2}" stroke="rgba(0,0,0,.45)" stroke-width="${w+1}"/>`;
     h+=`<line x1="${X0-46}" x2="${X0+bw}" y1="${y}" y2="${y}" stroke="url(#str)" stroke-width="${w}"/>`;
-    h+=`<text x="12" y="${y+7}" font-size="20" font-weight="700" text-anchor="middle" fill="#d9dcea">${s+1}</text>`;
+    h+=`<text x="12" y="${y+7*BK}" font-size="${20*BK}" font-weight="700" text-anchor="middle" fill="#d9dcea">${s+1}</text>`;
     if(s>=3) h+=`<line x1="${X0-46}" x2="${X0+bw}" y1="${y}" y2="${y}" stroke="rgba(60,50,30,.55)" stroke-width="${w}" stroke-dasharray="1.5 2"/>`;
   }
-  for(let f=1;f<=FRETS;f++){ const mk=[3,5,7,9,12,15,17].includes(f); h+=`<text x="${fx(f)}" y="${SY(5)+44}" fill="${mk?'#ffffff':'#8d94ab'}" font-size="${mk?26:20}" font-weight="${mk?700:500}" text-anchor="middle">${f}</text>`; }
+  for(let f=1;f<=FRETS;f++){ const mk=[3,5,7,9,12,15,17].includes(f); h+=`<text x="${fx(f)}" y="${SY(5)+44*BK}" fill="${mk?'#ffffff':'#8d94ab'}" font-size="${(mk?26:20)*BK}" font-weight="${mk?700:500}" text-anchor="middle">${f}</text>`; }
   h+=`<g id="dots"></g><g id="hl"></g>`;
   svg.innerHTML=h;
 }
@@ -862,7 +864,7 @@ function drawBoard(pp){
     h+=`<rect x="${x1}" y="2" width="${x2-x1}" height="${bh}" rx="10" fill="rgba(219,161,17,.12)" stroke="#dba111" stroke-width="2"/>`;
     const seen={};
     plan.forEach(q=>{ if(!q) return; const key=q.s+'_'+q.f; if(seen[key]||q.f>cp.b||q.f<Math.max(cp.a,0)) return; seen[key]=1;
-      h+=`<circle cx="${fx(q.f)}" cy="${SY(q.s)}" r="14" fill="rgba(255,255,255,.2)" stroke="rgba(255,255,255,.55)" stroke-width="2"/><text x="${fx(q.f)}" y="${SY(q.s)+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${fingerWin(q.s,q.f,cp.a,cp.b)}</text>`; });
+      h+=`<circle cx="${fx(q.f)}" cy="${SY(q.s)}" r="${14*BK}" fill="rgba(255,255,255,.2)" stroke="rgba(255,255,255,.55)" stroke-width="2"/><text x="${fx(q.f)}" y="${SY(q.s)+5*BK}" text-anchor="middle" font-size="${14*BK}" font-weight="700" fill="#fff">${fingerWin(q.s,q.f,cp.a,cp.b)}</text>`; });
   }
   $('dots').innerHTML=h;
 }
@@ -899,8 +901,8 @@ function renderHL(k){
     const r=sess&&sess.res&&sess.res[kk]; const col=r?COL[r.status]:'#f5b301';
     const nm=seq[(kk+1)%seq.length], np=plan[(kk+1)%seq.length];
     if(pl&&np) h+=arrowSvg(fx(pl.f),SY(pl.s),fx(np.f),SY(np.s));
-    if(np) h+=`<circle cx="${fx(np.f)}" cy="${SY(np.s)}" r="19" fill="rgba(255,255,255,.12)" stroke="#fff" stroke-width="2.5" stroke-dasharray="5 4"/><text x="${fx(np.f)}" y="${SY(np.s)+6}" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">${fingerOf(kk+1)}</text>`;
-    if(pl) h+=`<g class="pulse" style="transform-origin:${fx(pl.f)}px ${SY(pl.s)}px"><circle cx="${fx(pl.f)}" cy="${SY(pl.s)}" r="23" fill="${col}" stroke="#fff" stroke-width="3" filter="url(#glow)"/><text x="${fx(pl.f)}" y="${SY(pl.s)+8}" text-anchor="middle" font-size="23" font-weight="800" fill="#111">${fingerOf(kk)}</text></g>`;
+    if(np) h+=`<circle cx="${fx(np.f)}" cy="${SY(np.s)}" r="${19*BK}" fill="rgba(255,255,255,.12)" stroke="#fff" stroke-width="2.5" stroke-dasharray="5 4"/><text x="${fx(np.f)}" y="${SY(np.s)+6*BK}" text-anchor="middle" font-size="${19*BK}" font-weight="800" fill="#fff">${fingerOf(kk+1)}</text>`;
+    if(pl) h+=`<g class="pulse" style="transform-origin:${fx(pl.f)}px ${SY(pl.s)}px"><circle cx="${fx(pl.f)}" cy="${SY(pl.s)}" r="${Math.min(27,23*BK)}" fill="${col}" stroke="#fff" stroke-width="3" filter="url(#glow)"/><text x="${fx(pl.f)}" y="${SY(pl.s)+8*BK}" text-anchor="middle" font-size="${23*BK}" font-weight="800" fill="#111">${fingerOf(kk)}</text></g>`;
     $('playNow').innerHTML=pl?`Petik <b class="pn">${nn(m)}</b> pada tali <b>${pl.s+1}</b>, fret <b>${pl.f}</b>, jari <b>${fingerOf(kk)}</b>`+(np?` <span class="pnx">· seterusnya <b>${nn(nm)}</b></span>`:''):'';
     $('hl').innerHTML=h; return;
   }
@@ -1513,25 +1515,26 @@ document.addEventListener('click',e=>{ if(e.target.closest('button')) uiClick();
 
 // ---------- Tab bergerak ----------
 let hwyKey=null;
-window.addEventListener('resize',()=>{ hwyKey=null; });
+window.addEventListener('resize',()=>{ hwyKey=null; try{ applyView(); }catch(e){} });
 function applyView(){
   if(!['board','both'].includes(S.view)) S.view='tab';
   $('boardPanel').dataset.view=S.view; hwyKey=null;
   const mob=window.innerWidth<=900, shown=(mob&&S.view==='both')?'tab':S.view;
   document.querySelectorAll('.vsw button').forEach(b=>b.classList.toggle('on',b.dataset.v===shown));
+  const big=boardBig(); if(typeof buildBoard==='function' && applyView.big!==big && $('dots')){ applyView.big=big; buildBoard(); drawBoard(); lastKey=''; if(running!=='play') try{ renderDyn(-1); }catch(e){} }
 }
 document.querySelectorAll('.vsw button').forEach(b=>b.addEventListener('click',()=>{ S.view=b.dataset.v; save(); applyView(); }));
 function drawHwy(rel){
   const HIT=150, sdv=60/S.bpm/S.per, pps=Math.max(175,54/sdv);
   const HW=window.innerWidth<=700?600:960; $('hwy').setAttribute('viewBox','0 0 '+HW+' 270');
   let h=`<rect width="${HW}" height="270" rx="14" fill="#0b1a38"/>`;
-  for(let st=0;st<6;st++){ const y=SY(st); h+=`<line x1="40" x2="${HW-10}" y1="${y}" y2="${y}" stroke="#6f82ad" stroke-width="${1+st*.5}" opacity=".8"/><text x="16" y="${y+7}" font-size="19" font-weight="700" text-anchor="middle" fill="#c6d3f0">${st+1}</text>`; }
+  for(let st=0;st<6;st++){ const y=SYH(st); h+=`<line x1="40" x2="${HW-10}" y1="${y}" y2="${y}" stroke="#6f82ad" stroke-width="${1+st*.5}" opacity=".8"/><text x="16" y="${y+7}" font-size="19" font-weight="700" text-anchor="middle" fill="#c6d3f0">${st+1}</text>`; }
   h+=`<rect x="${HIT-12}" y="2" width="24" height="266" rx="10" fill="#f5b301" opacity=".14"/><rect x="${HIT-3}" y="2" width="6" height="266" rx="3" fill="#f5b301"/>`;
   const i0=Math.max(0,Math.floor(rel/sdv)-3), i1=Math.ceil(((950-HIT)/pps+rel)/sdv)+1;
   for(let i=i0;i<=i1;i++){
     const pl=plan[i%seq.length]; if(!pl) continue;
     const x=HIT+(i*sdv-rel)*pps; if(x<46||x>952) continue;
-    const r=sess&&sess.res&&sess.res[i], d=Math.abs(x-HIT), cur=d<30, y=SY(pl.s);
+    const r=sess&&sess.res&&sess.res[i], d=Math.abs(x-HIT), cur=d<30, y=SYH(pl.s);
     const fill=r?COL[r.status]:(cur?'#f5b301':(x<HIT?'#3a4766':'#2c5bb8'));
     const op=x<HIT-30?Math.max(.3,1-(HIT-x)/320):1, rad=cur?23:19, dark=(r||cur);
     h+=`<g opacity="${op.toFixed(2)}"><circle cx="${x.toFixed(1)}" cy="${y}" r="${rad}" fill="${fill}" stroke="#fff" stroke-width="${cur?3.5:2}"${cur?' filter="url(#glow)"':''}/><text x="${x.toFixed(1)}" y="${y+7}" font-size="${cur?22:19}" font-weight="800" text-anchor="middle" fill="${dark?'#111':'#fff'}">${fingerOf(i)}</text>`;
@@ -1615,7 +1618,7 @@ function hitPop(r){
 $('board').addEventListener('click',e=>{
   const svg=$('board'), pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY;
   const m=svg.getScreenCTM(); if(!m) return; const q=pt.matrixTransform(m.inverse());
-  const si=Math.round((q.y-22)/37); if(si<0||si>5) return;
+  const si=Math.round((q.y-22)/BSP); if(si<0||si>5) return;
   const f=q.x<X0?0:Math.min(FRETS,Math.floor((q.x-X0)/FW)+1);
   const midi=[64,59,55,50,45,40][si]+f;
   pluck(midiHz(midi),1.2);
