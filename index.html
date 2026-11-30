@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="ms" translate="no">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Video Jamming</title>
 <link rel="manifest" href="manifest.json">
@@ -627,7 +628,7 @@ registerProcessor('det', Det);
 </script>
 
 <script id="main">
-const VER="1.0.5 (30 Nov 2026)";
+const VER="1.0.6 (30 Nov 2026)";
 const IS_TOUCHDEV=(()=>{ try{ if(navigator.userAgentData&&navigator.userAgentData.mobile) return true; }catch(e){} const ua=navigator.userAgent||''; if(/Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|Kindle/i.test(ua)) return true; if(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1) return true; return false; })();
 document.body.classList.toggle('touchdev',IS_TOUCHDEV);
 const VER_STAGE=/^0\./.test(VER)?"Draf":"Final";
@@ -1879,7 +1880,7 @@ $('balTest').onclick=async()=>{
       : 'Klik ikon pasang di hujung kanan bar alamat, atau ⋮ → "Cast, save and share" → "Install page as app".',9000);
   };
 })();
-if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 $('verFoot').textContent='Video Jamming · versi '+VER+' · '+VER_STAGE;
 if(window.innerWidth<=900) $('btnGo').textContent='▶ Mula';
 
