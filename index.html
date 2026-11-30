@@ -627,7 +627,7 @@ registerProcessor('det', Det);
 </script>
 
 <script id="main">
-const VER="1.0.3 (30 Nov 2026)";
+const VER="1.0.4 (30 Nov 2026)";
 const IS_TOUCHDEV=(()=>{ try{ if(navigator.userAgentData&&navigator.userAgentData.mobile) return true; }catch(e){} const ua=navigator.userAgent||''; if(/Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|Kindle/i.test(ua)) return true; if(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1) return true; return false; })();
 document.body.classList.toggle('touchdev',IS_TOUCHDEV);
 const VER_STAGE=/^0\./.test(VER)?"Draf":"Final";
@@ -1464,7 +1464,7 @@ function renderNota(){
 const MODE_TITLE={tuner:'Guitar Tuner',practice:'Latihan Scale',jam:'Video Jamming',prog:'Kemajuan',nota:'Informasi'};
 function setMode(m){
   if(m==='jam'&&!IS_TOUCHDEV) m='practice';
-  if(m==='practice'&&IS_TOUCHDEV) m='tuner';
+  if((m==='practice'||m==='prog')&&IS_TOUCHDEV) m='tuner';
   if(S.mode==='jam'&&m!=='jam'&&typeof vjStopCam==='function') vjStopCam();
   if(S.mode&&S.mode!=='jam'&&m==='jam') S.lastMode=S.mode;
   S.mode=m; save(); document.body.dataset.mode=m;
@@ -1906,7 +1906,7 @@ if(window.innerWidth<=900) $('btnGo').textContent='▶ Mula';
 })();
 
 if(!IS_TOUCHDEV){ $('tabJam').style.display='none'; }
-else { $('tabPractice').style.display='none'; }
+else { $('tabPractice').style.display='none'; $('tabProg').style.display='none'; }
 
 // ---------- Jeda Spotify bila rakaman berhenti ----------
 let __quietUrl=null;
