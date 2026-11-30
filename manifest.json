@@ -2,7 +2,7 @@
   "name": "Video Jamming",
   "short_name": "Video Jamming",
   "description": "Tuner, latihan scale dan Video Jam untuk gitar",
-  "id": "./",
+  "id": "/scale-trainer/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
