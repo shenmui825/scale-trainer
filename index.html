@@ -240,6 +240,60 @@ button{transition:transform .1s,filter .15s}button:hover{filter:brightness(1.12)
  .pwrap{grid-template-columns:1fr}.pwrap .main{order:1}.pwrap .rside{order:2}.pwrap .side{order:3}
 }
 
+
+/* ===== Layout Dek bawah (laptop, Latihan) ===== */
+.deckonly{display:none}
+body.deck[data-mode=practice] .app{max-width:none;padding-right:18px}
+body.deck[data-mode=practice] .pwrap{grid-template-columns:minmax(420px,1.25fr) minmax(0,1fr) 330px;grid-template-areas:"board board board" "side lane right";align-items:stretch;gap:12px}
+body.deck .pwrap>.main{display:contents}
+body.deck .pwrap .stage{grid-area:board;margin:0}
+body.deck .pwrap #lanePanel{grid-area:lane;margin:0;display:flex;flex-direction:column;gap:10px}
+body.deck .pwrap .side{grid-area:side;max-height:var(--deckH,300px);overflow:auto;scrollbar-width:thin}
+body.deck .pwrap .rside{grid-area:right}
+body.deck .deckonly{display:block}
+body.deck .side .panel{margin-bottom:10px}
+body.deck .side .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;align-items:end}
+body.deck .side .row>label:not(.inline){min-width:0}
+body.deck .side .row>label.inline{grid-column:span 3}
+body.deck .side select{width:100%}
+body.deck #tempoSlot{margin-top:auto}
+body.deck #tempoSlot .bpmbox{margin:0}
+body.deck .rside .rcard{height:100%;box-sizing:border-box;gap:8px;padding:12px;display:grid;grid-template-columns:1fr;align-content:start}
+body.deck .rside .nowcard,body.deck .rside #trend{display:none}
+body.deck .rside .ringwrap{width:92px;height:92px}
+body.deck .rside .ringtxt b{font-size:22px}
+body.deck .rside .combo b{font-size:40px}
+body.deck .rside #stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+body.deck .rside #btnGo{margin-top:auto;min-height:52px}
+body.deck .stage #boardPanel{padding-bottom:6px}
+body.deck[data-mode=practice] #verFoot{display:none}
+body.deck #posLabel{min-height:20px;line-height:20px}
+body.deck #boardPanel[data-view=tab] #hwy{max-height:var(--stageAvail,400px)}
+body.deck #boardPanel[data-view=both] #hwy,body.deck #boardPanel[data-view=both] #board{max-height:calc(var(--stageAvail,400px)/2 - 4px)}
+body.deck .pwrap .side,body.deck .pwrap #lanePanel,body.deck .pwrap .rside .rcard{height:var(--deckH,260px);max-height:var(--deckH,260px);box-sizing:border-box;overflow:auto;scrollbar-width:thin}
+body.deck .pwrap #lanePanel{overflow:hidden;padding:12px 14px}
+body.deck #tempoSlot .bpmbox{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 14px}
+body.deck #tempoSlot .bpmbox .flbl{grid-row:span 2}
+body.deck #tempoSlot .bpmnum b{font-size:30px}
+body.deck #lanePanel #tm{margin:2px 0}
+body.deck .rside .rtop{display:flex;align-items:center;justify-content:space-around}
+body.deck .rside #stats .st,body.deck .rside #stats>div{padding:5px 4px!important;min-height:0!important}
+body.deck .rside #stats b{font-size:17px!important}
+body.deck .rside #btnGo{min-height:44px;margin-top:auto;flex:0 0 auto}
+body.deck .pwrap .rside .rcard{display:flex;flex-direction:column;overflow:hidden;gap:8px}
+body.deck .rside .ringwrap{width:64px!important;height:64px!important}
+body.deck .rside .ringtxt b{font-size:16px!important}.body.deck .rside .ringtxt span{font-size:10px}
+body.deck .rside .combo b{font-size:30px!important;line-height:1}
+body.deck .rside .combo small,body.deck .rside .combo span{font-size:10.5px}
+body.deck .rside #stats{gap:4px}
+body.deck .rside .st{padding:3px 2px!important;line-height:1.1}body.deck .rside .st b{font-size:15px!important}body.deck .rside .st span{font-size:9.5px!important}
+body.deck .rside .ringwrap{width:54px!important;height:54px!important}body.deck .rside .ringtxt span{display:none}
+body.deck .pwrap .rside .rcard{padding:10px;gap:6px}
+body.deck .rside #stats small,body.deck .rside #stats span{font-size:10px!important}
+body.deck .side>section.panel{padding:10px 12px}
+body.deck .stage .legend{margin-top:0;padding-top:2px}
+
+
 /* ===== Video Jam ===== */
 #jamWrap{max-width:720px;margin:0 auto}
 .jh{margin:0 0 10px;font-size:17px}
@@ -470,7 +524,7 @@ body[data-mode=jam] .app>section.panel:not(.mode-jam){display:none!important}
  </div>
 </section>
 
-<section class="panel"><div id="lane"></div></section>
+<section class="panel" id="lanePanel"><div class="flbl deckonly" style="margin-bottom:8px">Nota akan datang</div><div id="lane"></div><div id="tempoSlot"></div></section>
 
 </div>
 <aside class="rside"><section class="panel rcard">
@@ -652,7 +706,7 @@ registerProcessor('det', Det);
 </script>
 
 <script id="main">
-const VER="1.1.0 (1 Dis 2026)";
+const VER="1.2.0 (1 Dis 2026)";
 const IS_TOUCHDEV=(()=>{ try{ if(navigator.userAgentData&&navigator.userAgentData.mobile) return true; }catch(e){} const ua=navigator.userAgent||''; if(/Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|Kindle/i.test(ua)) return true; if(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1) return true; return false; })();
 document.body.classList.toggle('touchdev',IS_TOUCHDEV);
 const VER_STAGE=/^0\./.test(VER)?"Draf":"Final";
@@ -887,11 +941,28 @@ function onSeqChange(){
 
 // ---------- Fretboard ----------
 const X0=76, FW=51; let BSP=37, BK=1; const SY=i=>22+i*BSP, SYH=i=>22+i*37;
+let DECK_BK=1, DECK_CORR=0;
+function deckOn(){ return !IS_TOUCHDEV && window.innerWidth>1000; }
+function deckApply(){
+  const on=deckOn(); document.body.classList.toggle('deck',on);
+  const bb=document.querySelector('.bpmbox'), slot=$('tempoSlot'), home=document.querySelector('.side .row label.inline');
+  if(bb&&slot){ if(on&&bb.parentNode!==slot) slot.appendChild(bb); else if(!on&&bb.parentNode===slot&&home) home.parentNode.insertBefore(bb,home); }
+  const tm=$('tm'), lane=$('lane'), tmHome=$('trend');
+  if(tm&&lane){ if(on&&tm.parentNode!==lane.parentNode) lane.after(tm); else if(!on&&tm.parentNode===lane.parentNode&&tmHome) tmHome.before(tm); }
+}
 function boardBig(){ return window.innerWidth>900 && S.view==='board'; }
+function deckBSP(){
+  // pilih jarak tali supaya fretboard penuh lebar dan dek bawah muat dalam skrin
+  const svg=$('board'), w=svg.getBoundingClientRect().width||1200, deckH=window.innerHeight<700?212:window.innerHeight<760?232:Math.min(290,window.innerHeight*0.3);
+  document.documentElement.style.setProperty('--deckH',deckH+'px');
+  const top=svg.getBoundingClientRect().top+window.scrollY, avail=window.innerHeight-top-deckH-58-DECK_CORR;
+  const sc=w/960; DECK_BK=Math.max(0.6,Math.min(1.2,1.0/sc));
+  const vbH=avail/sc; return Math.max(20,Math.min(64,(vbH-22-63*DECK_BK)/5));
+}
 const fx=f=>f===0?X0-24:X0+(f-0.5)*FW;
 function buildBoard(){
   const svg=$('board'); let h='';
-  BSP=boardBig()?64:37; BK=boardBig()?1.4:1; svg.setAttribute('viewBox','0 0 960 '+Math.round(SY(5)+63*BK));
+  const dk=boardBig()&&document.body.classList.contains('deck'); BSP=boardBig()?(dk?deckBSP():64):37; BK=boardBig()?(dk?DECK_BK:1.4):1; svg.setAttribute('viewBox','0 0 960 '+Math.round(SY(5)+63*BK));
   const bx=X0, bw=FW*FRETS, by=6, bh=SY(5)-by+16;
   h+=`<defs>
    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3322"/><stop offset=".5" stop-color="#3a2718"/><stop offset="1" stop-color="#2b1c11"/></linearGradient>
@@ -1533,6 +1604,7 @@ const MODE_TITLE={tuner:'Guitar Tuner',practice:'Latihan Scale',jam:'Video Jammi
 function setMode(m){
   if(m==='jam'&&!IS_TOUCHDEV) m='practice';
   if((m==='practice'||m==='prog')&&IS_TOUCHDEV) m='tuner';
+  if(m==='practice') setTimeout(()=>{ try{ DECK_CORR=0; applyView.big=null; applyView(); }catch(e){} },30);
   if(S.mode==='jam'&&m!=='jam'&&typeof vjStopCam==='function') vjStopCam();
   if(S.mode&&S.mode!=='jam'&&m==='jam') S.lastMode=S.mode;
   S.mode=m; save(); document.body.dataset.mode=m;
@@ -1584,13 +1656,15 @@ document.addEventListener('click',e=>{ if(e.target.closest('button')) uiClick();
 
 // ---------- Tab bergerak ----------
 let hwyKey=null;
-window.addEventListener('resize',()=>{ hwyKey=null; try{ applyView(); }catch(e){} });
+let deckRT=0; window.addEventListener('resize',()=>{ hwyKey=null; try{ DECK_CORR=0; deckApply(); applyView.big=null; applyView(); }catch(e){} });
 function applyView(){
   if(!['board','both'].includes(S.view)) S.view='tab';
   $('boardPanel').dataset.view=S.view; hwyKey=null;
+  if(document.body.classList.contains('deck')&&S.mode==='practice'){ const dh=window.innerHeight<700?212:window.innerHeight<760?232:Math.min(290,window.innerHeight*0.3); document.documentElement.style.setProperty('--deckH',dh+'px'); const t=$('boardPanel').getBoundingClientRect().top+window.scrollY+48; document.documentElement.style.setProperty('--stageAvail',Math.max(160,window.innerHeight-t-dh-60)+'px'); }
   const mob=window.innerWidth<=900, shown=(mob&&S.view==='both')?'tab':S.view;
   document.querySelectorAll('.vsw button').forEach(b=>b.classList.toggle('on',b.dataset.v===shown));
-  const big=boardBig(); if(typeof buildBoard==='function' && applyView.big!==big && $('dots')){ applyView.big=big; buildBoard(); drawBoard(); lastKey=''; if(running!=='play') try{ renderDyn(-1); }catch(e){} }
+  const big=boardBig(); if(typeof buildBoard==='function' && applyView.big!==big && $('dots')){ applyView.big=big; buildBoard(); drawBoard(); lastKey='';
+    if(big&&document.body.classList.contains('deck')&&S.mode==='practice') requestAnimationFrame(()=>{ const over=document.documentElement.scrollHeight-window.innerHeight; if(over>2&&DECK_CORR<400){ DECK_CORR+=over+4; applyView.big=null; applyView(); } }); if(running!=='play') try{ renderDyn(-1); }catch(e){} }
 }
 document.querySelectorAll('.vsw button').forEach(b=>b.addEventListener('click',()=>{ S.view=b.dataset.v; save(); applyView(); }));
 function drawHwy(rel){
@@ -1617,7 +1691,7 @@ function hwyTick(){
   if(sess&&sess.mode==='play'&&ctx){ drawHwy((ctx.currentTime-outLat())-sess.stepStart); hwyKey=null; }
   else { const k=(seq.length)+'|'+S.bpm+'|'+S.per+'|'+(plan&&plan[0]&&plan[0].f)+'|'+(plan&&plan[1]&&plan[1].f)+'|'+S.key+S.scale+S.pos+S.ptype+(sess?'s':''); if(k!==hwyKey){ hwyKey=k; drawHwy(0); } }
 }
-applyView();
+deckApply(); applyView();
 
 // ---------- Sejarah dan kemajuan ----------
 const HKEY='scaleHistory';
