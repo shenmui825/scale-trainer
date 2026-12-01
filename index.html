@@ -294,6 +294,33 @@ body.deck .side>section.panel{padding:10px 12px}
 body.deck .stage .legend{margin-top:0;padding-top:2px}
 
 
+/* ===== 1.3.0 ===== */
+.bendp{display:none;margin:4px 4px 10px;padding:12px 14px;border-radius:14px;background:#0b1a38;border:1px solid #22386b}
+body[data-ptype=bend] .bendp{display:block}
+.bendhd{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:17px}.bendhd b{color:#f5b301}
+#bendCnt{font-size:14px;color:#9aa6c8;white-space:nowrap}
+.bendm{position:relative;height:38px;margin:12px 0 18px;border-radius:10px;background:linear-gradient(90deg,#13254a,#1b2f5a)}
+.bendz{position:absolute;top:0;bottom:0;background:rgba(52,211,153,.28);border-left:2px solid #34d399;border-right:2px solid #34d399}
+.bendt{position:absolute;top:0;bottom:0;left:0;width:2px;background:#9aa6c8}
+.bendcur{position:absolute;top:-5px;bottom:-5px;width:6px;margin-left:-3px;border-radius:3px;background:#f5b301;box-shadow:0 0 12px #f5b301;display:none}
+.bendcur.on{display:block}
+.bendl{position:absolute;top:42px;font-size:11.5px;color:#9aa6c8;transform:translateX(-50%)}.bendl:first-of-type{transform:none}
+.bendfb{min-height:22px;font-weight:800;font-size:16px}
+.goalchip{margin-left:auto;margin-right:10px;font-size:13px;color:#9aa6c8;border:1px solid #22386b;border-radius:999px;padding:5px 11px;white-space:nowrap}.goalchip.done{color:#34d399;border-color:#34d399}
+.goalp{display:grid;grid-template-columns:auto 1fr auto;gap:14px 20px;align-items:center}
+.goalbar{height:14px;border-radius:7px;background:#13254a;overflow:hidden}.goalbar i{display:block;height:100%;background:linear-gradient(90deg,#f5b301,#34d399);border-radius:7px}
+.goalbig{font-size:30px;font-weight:900}.goalbig small{font-size:15px;color:#9aa6c8;font-weight:600}
+.streak{font-size:28px;font-weight:900;color:#f5b301;text-align:center}.streak small{display:block;font-size:12px;color:#9aa6c8;font-weight:600}
+.gdays{display:flex;gap:6px;grid-column:1/-1}.gdays span{flex:1;text-align:center;font-size:11px;color:#9aa6c8}.gdays b{display:block;height:28px;border-radius:7px;background:#13254a;margin-bottom:3px}.gdays b.ok{background:#34d399}.gdays b.part{background:rgba(245,179,1,.55)}
+.tvsw{display:inline-flex;border:1px solid #22386b;border-radius:999px;padding:3px;gap:2px}.tvsw button{border:0;background:transparent;color:#9aa6c8;border-radius:999px;padding:6px 14px;font-weight:700;min-height:34px;cursor:pointer}.tvsw button.on{background:#1f6fe0;color:#fff}
+#strobe{display:none;width:100%;max-width:520px;height:auto;margin:6px auto 0;border-radius:14px;background:#050b18}
+#tunerPanel.strobe #strobe{display:block}#tunerPanel.strobe #gauge{display:none}
+.vjmark{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(0,0,0,.45);color:#f5b301;font-size:26px;line-height:1;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:7;backdrop-filter:blur(6px)}
+.vjmark small{font-size:10px;color:#fff;font-weight:700;margin-top:2px}
+.vjmark.on{display:flex}.vjmark.hit{animation:vjpop .5s}
+.vjmarks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.vjmarks button{border:1px solid #f5b301;background:rgba(245,179,1,.12);color:#ffd666;border-radius:999px;padding:6px 12px;font-weight:800;min-height:36px;cursor:pointer}
+body.mem #hwy{display:none!important}
+
 /* ===== Video Jam ===== */
 #jamWrap{max-width:720px;margin:0 auto}
 .jh{margin:0 0 10px;font-size:17px}
@@ -464,6 +491,7 @@ body[data-mode=jam] .app>section.panel:not(.mode-jam){display:none!important}
 <section class="panel mode-tuner" id="tunerPanel">
  <div class="row" style="justify-content:space-between;margin-bottom:6px">
   <b>Tuner · Standard (E A D G B E)</b>
+  <span class="tvsw"><button type="button" data-tv="needle">Jarum</button><button type="button" data-tv="strobe">Strobe</button></span>
   <label class="inline"><input type="checkbox" id="pluckT">🔊 Bunyi tali</label>
   <label class="inline">A4 = <input type="number" id="a4" min="415" max="466" style="width:74px"> Hz</label>
  </div>
@@ -471,6 +499,7 @@ body[data-mode=jam] .app>section.panel:not(.mode-jam){display:none!important}
   <div class="pegcol" id="pegL"></div>
   <div class="mid">
    <svg id="gauge" viewBox="0 0 400 235"></svg>
+   <canvas id="strobe" width="800" height="300" aria-label="Tuner strobe"></canvas>
    <div id="tnote">—</div>
    <div id="tcents">Sambung input dan petik satu tali.</div>
    <div id="tmsg"></div>
@@ -485,13 +514,14 @@ body[data-mode=jam] .app>section.panel:not(.mode-jam){display:none!important}
 <section class="panel">
  <div class="row">
   <div class="fld wide"><span class="flbl">Kunci</span><div class="keypills" id="keyPills"></div><select id="key" hidden></select></div>
-  <label>Jenis latihan<select id="ptype"><option value="scale">Scale</option><option value="arp3">Arpeggio 1-3-5</option><option value="arp7">Arpeggio 1-3-5-7</option><option value="lick">Lick harian</option></select></label>
+  <label>Jenis latihan<select id="ptype"><option value="scale">Scale</option><option value="arp3">Arpeggio 1-3-5</option><option value="arp7">Arpeggio 1-3-5-7</option><option value="lick">Lick harian</option><option value="bend">Bend sasaran</option></select></label>
   <label>Scale<select id="scale"></select></label>
   <label>Posisi<select id="pos"><option value="all">Semua (auto)</option></select></label>
   <label>Arah<select id="dir"><option value="up">Naik</option><option value="down">Turun</option><option value="updown">Naik + turun</option></select></label>
   <label>Oktaf<select id="oct"><option value="1">1</option><option value="2">2</option></select></label>
   <label>Nota / beat<select id="per"><option value="1">1 (¼)</option><option value="2">2 (⅛)</option><option value="3">3 (triplet)</option><option value="4">4 (1/16)</option></select></label>
   <div class="fld wide bpmbox"><span class="flbl">Tempo</span><div class="bpmrow"><button type="button" class="bstep" data-d="-5" aria-label="Kurang 5 BPM">−</button><div class="bpmnum"><b id="bpmV"></b><small>BPM</small></div><button type="button" class="bstep" data-d="5" aria-label="Tambah 5 BPM">+</button><button type="button" id="tapBtn" class="tapb">Tap</button></div><input type="range" id="bpm" min="40" max="200" aria-label="BPM"></div>
+  <label class="inline" title="Nota dan bulatan pada fretboard disembunyikan. Pilih Posisi dahulu."><input type="checkbox" id="memMode">🧠 Mod ingat bentuk (nota disembunyikan)</label>
   <label class="inline" title="Nota sasaran berbunyi sendiri mengikut rentak"><input type="checkbox" id="pluckP">🔊 Bunyi tali (nota berbunyi sendiri)</label>
   <label class="inline"><input type="checkbox" id="buzz">🔔 Buzzer bila salah / tak ikut tempo</label>
   <label class="inline" title="BPM naik 5 bila satu pusingan scale capai 90% tepat"><input type="checkbox" id="auto">⏫ Tambah kelajuan automatik (90% tepat)</label>
@@ -515,8 +545,11 @@ body[data-mode=jam] .app>section.panel:not(.mode-jam){display:none!important}
 </aside><div class="main">
 <section class="stage">
  <div class="panel" id="boardPanel" data-view="tab" style="margin-bottom:0">
-  <div class="nowrow"><div id="playNow"></div><div class="vsw"><button data-v="tab">Tab bergerak</button><button data-v="board">Fretboard</button><button data-v="both">Dua-dua</button></div></div>
+  <div class="nowrow"><div id="playNow"></div><span id="goalChip" class="goalchip" title="Masa latihan hari ini berbanding matlamat"></span><div class="vsw"><button data-v="tab">Tab bergerak</button><button data-v="board">Fretboard</button><button data-v="both">Dua-dua</button></div></div>
   <div id="posLabel" style="margin:0 0 4px 4px"></div>
+  <div id="bendPanel" class="bendp"><div class="bendhd"><div id="bendTxt">Pilih Mula untuk latihan bend.</div><div id="bendCnt"></div></div>
+   <div class="bendm"><div class="bendz" id="bendZone"></div><div class="bendt" id="bendTick0"></div><div class="bendcur" id="bendCur"></div><span class="bendl" style="left:0">nota asal</span><span class="bendl" id="bendLblT">sasaran</span></div>
+   <div id="bendFb" class="bendfb"></div></div>
   <svg id="board" viewBox="0 0 960 270"></svg>
   <svg id="hwy" viewBox="0 0 960 270" role="img" aria-label="Tab bergerak: nota meluncur ke garisan emas"></svg>
   <div class="legend lgT"><span><i class="lg now"></i>Petik bila nota sampai garisan emas</span><span class="lgs">Nombor dalam bulatan = jari (1 telunjuk, 2 hantu, 3 manis, 4 kelingking, 0 = tali kosong) · Baris = tali (1 halus, 6 tebal)</span></div>
@@ -547,6 +580,7 @@ body[data-mode=jam] .app>section.panel:not(.mode-jam){display:none!important}
    <div id="vjMsg" class="vjmsg">Tekan "Kamera" untuk mula.</div>
    <span id="vjRes" class="vjres"></span>
    <div class="vjmeter"><div id="vjLvl"></div></div>
+   <button id="vjMark" class="vjmark" type="button" aria-label="Tanda masa">★<small>Tanda</small></button>
    <div class="vjhandle vjmob" id="vjHandle"><span></span>Leret ke atas untuk butang</div>
    <div class="vjctl">
     <a id="vjSpot" class="vjspot" href="#">Spotify</a>
@@ -612,6 +646,7 @@ body[data-mode=jam] .app>section.panel:not(.mode-jam){display:none!important}
  <section class="panel"><h3 class="jh">Rakaman</h3><div id="vjList"><div class="hint">Belum ada rakaman.</div></div></section>
  </div>
 </div>
+<div class="mode-prog" id="goalWrap"></div>
 <div class="mode-prog" id="progWrap"></div>
 <div class="mode-prog"><section class="panel bkpanel"><h3 class="jh">Sandaran tetapan dan kemajuan</h3><p class="bknote">Simpan semua tetapan dan sejarah latihan ke satu fail. Guna fail ni untuk pulihkan bila tukar laptop/telefon atau lepas clear browser.</p><div class="bkbtns"><button type="button" class="bkExp">⬇ Eksport ke fail</button><button type="button" class="bkImp">⬆ Import dari fail</button></div></section></div>
 <input type="file" id="bkFile" accept=".json,application/json" style="display:none">
@@ -706,7 +741,7 @@ registerProcessor('det', Det);
 </script>
 
 <script id="main">
-const VER="1.2.0 (1 Dis 2026)";
+const VER="1.3.0 (1 Dis 2026)";
 const IS_TOUCHDEV=(()=>{ try{ if(navigator.userAgentData&&navigator.userAgentData.mobile) return true; }catch(e){} const ua=navigator.userAgent||''; if(/Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|Kindle/i.test(ua)) return true; if(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1) return true; return false; })();
 document.body.classList.toggle('touchdev',IS_TOUCHDEV);
 const VER_STAGE=/^0\./.test(VER)?"Draf":"Final";
@@ -729,7 +764,7 @@ const LABEL={ok:'TEPAT',early:'AWAL',late:'LAMBAT',wrong:'NOTA SALAH',miss:'TERL
 const nn=m=>NOTE[((m%12)+12)%12];
 const nname=m=>nn(m)+(Math.floor(m/12)-1);
 
-let S={key:9,scale:'Pentatonic minor',dir:'updown',oct:2,bpm:70,per:2,tol:60,sens:5,exact:false,sub:false,offset:null,a4:440,mode:'tuner',buzz:true,pluck:true,pos:'all',fam:'triad',famOpen:false,view:'both',auto:false,fxLim:true,spStop:true,recGain:0,micAgc:true,ptype:'scale',countIn:3,fadeIn:1.5,fadeOut:2,wmOn:false,wmText:'',wmPos:'br'};
+let S={key:9,scale:'Pentatonic minor',dir:'updown',oct:2,bpm:70,per:2,tol:60,sens:5,exact:false,sub:false,offset:null,a4:440,mode:'tuner',buzz:true,pluck:true,pos:'all',fam:'triad',famOpen:false,view:'both',auto:false,fxLim:true,spStop:true,recGain:0,micAgc:true,ptype:'scale',mem:false,goalMin:15,tview:'needle',countIn:3,fadeIn:1.5,fadeOut:2,wmOn:false,wmText:'',wmPos:'br'};
 try{ const j=JSON.parse(localStorage.getItem('scaleTrainer')||'null'); if(j) S=Object.assign(S,j); }catch(e){}
 const save=()=>{ try{ localStorage.setItem('scaleTrainer',JSON.stringify(S)); }catch(e){} };
 
@@ -737,7 +772,7 @@ const save=()=>{ try{ localStorage.setItem('scaleTrainer',JSON.stringify(S)); }c
 NOTE.forEach((n,i)=>{ const o=document.createElement('option'); o.value=i; o.textContent=n; $('key').appendChild(o); });
 Object.keys(SCALES).forEach(k=>{ const o=document.createElement('option'); o.value=k; o.textContent=k; $('scale').appendChild(o); });
 function applyPluck(){
-  $('pluckT').checked=S.pluck; $('pluckP').checked=S.pluck;
+  $('pluckT').checked=S.pluck; $('pluckP').checked=S.pluck; $('memMode').checked=!!S.mem; document.body.classList.toggle('mem',!!S.mem); document.body.dataset.ptype=S.ptype||'scale';
   $('pegHint').textContent=S.pluck?'Tekan pasak tali untuk dengar nota rujukan.':'Bunyi tali dimatikan.';
 }
 function uiFromS(){
@@ -762,6 +797,7 @@ hook('per','per',num,true); hook('bpm','bpm',num,true); hook('tol','tol',num,fal
 hook('fam','fam',id,false); $('fam').addEventListener('input',()=>renderFamily()); $('famDet').addEventListener('toggle',()=>{S.famOpen=$('famDet').open;save();}); hook('buzz','buzz',Boolean,false); hook('auto','auto',Boolean,false); hook('exact','exact',Boolean,false); hook('sub','sub',Boolean,false);
 $('pos').addEventListener('change',()=>{ S.pos=$('pos').value; save(); onSeqChange(); });
 ['pluckT','pluckP'].forEach(i=>$(i).addEventListener('change',()=>{ S.pluck=$(i).checked; save(); applyPluck(); }));
+$('memMode').addEventListener('change',()=>{ S.mem=$('memMode').checked; save(); document.body.classList.toggle('mem',S.mem); if(S.mem&&S.view!=='board'){ S.view='board'; save(); } try{ applyView.big=null; applyView(); }catch(e){} drawBoard(stepPos?stepPos[0].p:null); lastKey=''; try{ renderDyn(-1); }catch(e){} if(S.mem&&!selectedPos()&&!String(S.pos).startsWith('seq')) toast('Tip: pilih satu Posisi supaya kotak kawasan dipaparkan.',4500); });
 $('a4').addEventListener('input',()=>{ const v=num($('a4').value); if(v>=415&&v<=466){ S.a4=v; save(); } });
 $('offset').addEventListener('input',()=>{ S.offset=num($('offset').value)||0; save(); });
 
@@ -874,7 +910,8 @@ function fillPosSelect(){
   }
   sel.innerHTML=h;
   if(![...sel.options].some(o=>o.value===S.pos)) S.pos='all';
-  sel.value=S.pos; $('oct').disabled = S.pos!=='all'||S.ptype==='lick'; sel.disabled=S.ptype==='lick'; $('dir').disabled=S.ptype==='lick'||S.pos==='seqz5'||S.pos==='seqz7';
+  document.body.dataset.ptype=S.ptype||'scale';
+  sel.value=S.pos; $('oct').disabled = S.pos!=='all'||S.ptype==='lick'||S.ptype==='bend'; sel.disabled=S.ptype==='lick'; $('dir').disabled=S.ptype==='lick'||S.pos==='seqz5'||S.pos==='seqz7';
 }
 function selectedPos(){
   if(S.pos==='all'||S.pos[0]==='s') return null;
@@ -914,8 +951,15 @@ function lickSeq(P){
   lickInfo='Lick hari ini ('+d.getDate()+'/'+(d.getMonth()+1)+') · posisi '+(bi+1)+' · '+out.length+' nota';
   return {box,sq:out.map(n=>n.m),pl:out.map(n=>({s:n.s,f:n.f}))};
 }
+function bendList(P){
+  const sp=selectedPos(), a=sp?Math.max(1,sp.a):5, b=sp?sp.b:15, pcs=new Set(SCALES[S.scale].map(i=>(S.key+i)%12)), out=[];
+  for(let f=a;f<=b;f++) for(const si of [2,1,0]){ const m=OPEN[si]+f; if(!pcs.has(m%12)) continue;
+    const amt=pcs.has((m+2)%12)?2:(pcs.has((m+1)%12)?1:0); if(amt) out.push({s:si,f,m,t:m+amt,amt}); }
+  return out;
+}
 function buildAll(){
   const P=computePositions(); stepPos=null; lickInfo='';
+  if(S.ptype==='bend'){ bendS.list=bendList(P); const sp=selectedPos(); curPos=sp||null; if(!bendS.list.length) bendS.list=[{s:2,f:7,m:62,t:64,amt:2}]; return {sq:bendS.list.map(x=>x.m),pl:bendS.list.map(x=>({s:x.s,f:x.f}))}; }
   if(S.ptype==='lick'){ const r=lickSeq(P); curPos=r.box; const g={p:r.box,label:lickInfo}; stepPos=r.sq.map(()=>g); return {sq:r.sq,pl:r.pl}; }
   if(S.pos==='seqz5'||S.pos==='seqz7'){
     const b0=S.pos==='seqz7'&&P.nps.length?P.nps:P.pos5, bx=b0.map((p,i)=>({p,n:i+1})).sort((x,y)=>x.p.a-y.p.a), sq=[],pl=[]; stepPos=[];
@@ -995,12 +1039,14 @@ function drawBoard(pp){
     if(x2<bx1) h+=`<rect x="${x2}" y="2" width="${bx1-x2}" height="${bh}" fill="rgba(4,10,24,.55)"/>`;
     h+=`<rect x="${x1}" y="2" width="${x2-x1}" height="${bh}" rx="10" fill="rgba(219,161,17,.12)" stroke="#dba111" stroke-width="2"/>`;
     const seen={};
-    plan.forEach(q=>{ if(!q) return; const key=q.s+'_'+q.f; if(seen[key]||q.f>cp.b||q.f<Math.max(cp.a,0)) return; seen[key]=1;
+    if(!S.mem||S.ptype==='bend') plan.forEach(q=>{ if(!q) return; const key=q.s+'_'+q.f; if(seen[key]||q.f>cp.b||q.f<Math.max(cp.a,0)) return; seen[key]=1;
       h+=`<circle cx="${fx(q.f)}" cy="${SY(q.s)}" r="${14*BK}" fill="rgba(255,255,255,.2)" stroke="rgba(255,255,255,.55)" stroke-width="2"/><text x="${fx(q.f)}" y="${SY(q.s)+5*BK}" text-anchor="middle" font-size="${14*BK}" font-weight="700" fill="#fff">${fingerWin(q.s,q.f,cp.a,cp.b)}</text>`; });
   }
   $('dots').innerHTML=h;
 }
 let lastKey='';
+function tvApply(){ $('tunerPanel').classList.toggle('strobe',S.tview==='strobe'); document.querySelectorAll('.tvsw button').forEach(b=>b.classList.toggle('on',b.dataset.tv===(S.tview||'needle'))); }
+document.querySelectorAll('.tvsw button').forEach(b=>b.onclick=()=>{ S.tview=b.dataset.tv; save(); tvApply(); });
 function arrowSvg(x1,y1,x2,y2){
   const dx=x2-x1, dy=y2-y1, d=Math.hypot(dx,dy); if(d<46) return '';
   const ux=dx/d, uy=dy/d, nx=-uy, ny=ux, bend=Math.min(34,d*.2)*(dx>=0?-1:1);
@@ -1026,8 +1072,15 @@ function fingerOf(i){
   else { a=f; b=f; for(let j=i-5;j<=i+5;j++){ const q=plan[((j%n)+n)%n]; if(q&&q.f>0&&Math.abs(q.f-f)<=4){ a=Math.min(a,q.f); b=Math.max(b,q.f); } } if(b-a>3) b=a+3; }
   return fingerWin(pl.s,f,a,b);
 }
+let memRevealUntil=0;
 function renderHL(k){
   let h='';
+  if(S.mem&&S.ptype!=='bend'&&(k>=0||k===-1)){
+    const kk=Math.max(0,k), L=seq.length, pl=plan[kk%L], rev=performance.now()<memRevealUntil;
+    if(rev&&pl){ const r=sess&&sess.res&&sess.res[kk]; h+=`<circle cx="${fx(pl.f)}" cy="${SY(pl.s)}" r="${Math.min(27,23*BK)}" fill="${r?COL[r.status]:'#f5b301'}" stroke="#fff" stroke-width="3"/><text x="${fx(pl.f)}" y="${SY(pl.s)+8*BK}" text-anchor="middle" font-size="${23*BK}" font-weight="900" fill="#1a1200">${nn(seq[kk%L])}</text>`; }
+    $('playNow').innerHTML=`🧠 Nota <b>${(kk%L)+1}</b> / ${L} · main dari ingatan`+(rev&&pl?` <span class="pnx">· patut <b>${nn(seq[kk%L])}</b> tali ${pl.s+1} fret ${pl.f}</span>`:'');
+    $('hl').innerHTML=h; return;
+  }
   if(k>=0 || k===-1){
     const kk=Math.max(0,k), m=seq[kk%seq.length], pl=plan[kk%seq.length];
     const r=sess&&sess.res&&sess.res[kk]; const col=r?COL[r.status]:'#f5b301';
@@ -1188,7 +1241,7 @@ function startSession(){
   ctx.resume();
   clearInterval(schedTimer);
   const beat=60/S.bpm, t0=ctx.currentTime+0.3;
-  sess={mode:'play',t0,beat,sd:beat/S.per,stepStart:t0+4*beat,res:{},missPtr:0,nextBeat:0,nextSub:0,nextStep:0,round:0};
+  sess={mode:'play',wall:performance.now(),t0,beat,sd:beat/S.per,stepStart:t0+4*beat,res:{},missPtr:0,nextBeat:0,nextSub:0,nextStep:0,round:0};
   stats=newStats(); running='play';
   $('btnGo').textContent=window.innerWidth<=900?'■ Henti':'■ Henti (Space)'; $('btnGo').classList.add('stop');
   schedTimer=setInterval(schedule,25); lastKey=''; renderStats();
@@ -1201,7 +1254,31 @@ function startCalib(){
   running='calib'; schedTimer=setInterval(schedule,25);
   toast('Kalibrasi: lepas 4 klik, petik mana-mana nota TEPAT pada klik (8 kali).',5000);
 }
+const TKEY='practiceTime';
+function loadTime(){ try{ return JSON.parse(localStorage.getItem(TKEY)||'{}'); }catch(e){ return {}; } }
+function logPractice(sec){ if(!(sec>3)) return; sec=Math.min(sec,7200); const t=loadTime(), k=dayKey(Date.now()); t[k]=(t[k]||0)+sec; try{ localStorage.setItem(TKEY,JSON.stringify(t)); }catch(e){} renderGoal(); }
+function goalInfo(){
+  const t=loadTime(), g=(Number(S.goalMin)||15)*60, today=dayKey(Date.now()), cur=t[today]||0;
+  let streak=0; const d=new Date(); if(cur<g) d.setDate(d.getDate()-1);
+  for(;;){ const k=dayKey(d.getTime()); if((t[k]||0)>=g){ streak++; d.setDate(d.getDate()-1); } else break; }
+  const days=[]; for(let i=6;i>=0;i--){ const x=new Date(); x.setDate(x.getDate()-i); const k=dayKey(x.getTime()); days.push({k,v:t[k]||0,l:['Ahd','Isn','Sel','Rab','Kha','Jum','Sab'][x.getDay()]}); }
+  return {g,cur,streak,days};
+}
+function renderGoal(){
+  const gi=goalInfo(), m=Math.floor(gi.cur/60), gm=gi.g/60, done=gi.cur>=gi.g;
+  const chip=$('goalChip'); if(chip){ chip.textContent=`Hari ini ${m}/${gm} min`+(gi.streak?` · 🔥${gi.streak}`:''); chip.classList.toggle('done',done); }
+  const w=$('goalWrap'); if(!w) return;
+  const opts=[5,10,15,20,30,45,60].map(v=>`<option value="${v}"${v===gm?' selected':''}>${v} minit</option>`).join('');
+  w.innerHTML=`<section class="panel"><h3 class="jh">Matlamat harian</h3><div class="goalp">
+   <div class="goalbig">${m}<small> / ${gm} min</small></div><div class="goalbar"><i style="width:${Math.min(100,gi.cur/gi.g*100)}%"></i></div>
+   <div class="streak">🔥 ${gi.streak}<small>hari berturut</small></div>
+   <div class="gdays">${gi.days.map(d=>`<span><b class="${d.v>=gi.g?'ok':d.v>0?'part':''}"></b>${d.l}</span>`).join('')}</div>
+   <label style="grid-column:1/-1;display:flex;align-items:center;gap:10px;color:#9aa6c8">Matlamat sehari <select id="goalSel">${opts}</select> <span>${done?'✓ Matlamat hari ini tercapai!':'Masa dikira semasa sesi Latihan berjalan.'}</span></label>
+  </div></section>`;
+  $('goalSel').onchange=e=>{ S.goalMin=Number(e.target.value); save(); renderGoal(); };
+}
 function stopSession(){
+  try{ if(sess&&sess.mode==='play'&&sess.wall) logPractice((performance.now()-sess.wall)/1000); }catch(e){}
   try{ saveHistory(); }catch(e){}
   clearInterval(schedTimer); running=false; sess=null;
   $('btnGo').textContent=window.innerWidth<=900?'▶ Mula':'▶ Mula (Space)'; $('btnGo').classList.remove('stop');
@@ -1259,6 +1336,7 @@ function setRes(k,r){
   else if(r.status==='miss'){ stats.cm=(stats.cm||0)+1; if(stats.cm<=2 && stats.hits.length>0) buzz(); }
   else { stats.cm=0; buzz(); }
   if(r.status!=='miss'){ stats.dts.push(r.dt); stats.hits.push(r); if(stats.hits.length>16) stats.hits.shift(); }
+  if(S.mem&&(r.status==='wrong'||r.status==='miss')) memRevealUntil=performance.now()+1100;
   fbText(r); renderStats(); renderTm(); lastKey=''; hitPop(r);
 }
 function fbText(r){
@@ -1302,7 +1380,7 @@ function renderLane(k){
     if(i<0){ h+='<div class="chipn"><small></small>&nbsp;</div>'; continue; }
     const r=sess&&sess.res&&sess.res[i], m=seq[i%seq.length];
     const sm=r? (r.status==='ok'||r.status==='early'||r.status==='late' ? Math.round(r.dt*1000)+'ms' : LABEL[r.status].toLowerCase()) : '';
-    h+=`<div class="chipn ${r?r.status:''} ${i===k?'cur':''}"><small>${sm}</small>${nn(m)}</div>`;
+    h+=`<div class="chipn ${r?r.status:''} ${i===k?'cur':''}"><small>${sm}</small>${(S.mem&&!r)?'?':nn(m)}</div>`;
   }
   $('lane').innerHTML=h;
 }
@@ -1311,7 +1389,7 @@ function renderDyn(k){
   { const info=stepPos?stepPos[kk%seq.length]:null; if(renderDyn.info!==info){ renderDyn.info=info; drawBoard(info?info.p:null); } const ci=(S.ptype==='arp3'||S.ptype==='arp7')?'Arpeggio '+(S.ptype==='arp3'?chordInfo().name3:chordInfo().name7)+' · nota chord sahaja':''; $('posLabel').textContent=[ci,info?info.label+' · fret '+info.p.a+'–'+info.p.b:''].filter(Boolean).join(' · '); }
   const rr=sess&&sess.res&&sess.res[kk]; $('orb').style.setProperty('--c',rr?COL[rr.status]:'#dba111');
   if(renderDyn.last!==kk){ renderDyn.last=kk; const o=$('orb'); o.classList.remove('pop'); void o.offsetWidth; o.classList.add('pop'); }
-  $('tgt').textContent=nname(seq[kk%seq.length]).replace(/\d/,'');
+  $('tgt').textContent=S.mem?'?':nname(seq[kk%seq.length]).replace(/\d/,'');
   renderHL(k); renderLane(k);
 }
 function autoSpeed(now){
@@ -1339,6 +1417,9 @@ function frame(){
     $('pitchRead').textContent=nname(m)+' ('+(c>=0?'+':'')+c+'¢)';
   } else $('pitchRead').textContent='—';
   if(S.mode==='tuner') updateTuner();
+  if(bendS.on) bendTick();
+  if(S.mode==='tuner'&&S.tview==='strobe') drawStrobe();
+  if(memRevealUntil&&performance.now()>memRevealUntil){ memRevealUntil=0; lastKey=''; if(!sess) try{ renderDyn(-1); }catch(e){} }
   if(!sess||!ctx){ return; }
   const now=ctx.currentTime, heard=now-outLat();
   if(sess.mode==='calib'){
@@ -1352,7 +1433,7 @@ function frame(){
     const left=4-Math.max(0,bi);
     $('fb').style.color='#fff'; $('fb').textContent= bi<0?'Bersedia…':'Masuk dalam '+left;
   }
-  const key=k+'|'+Object.keys(sess.res).length;
+  const key=k+'|'+Object.keys(sess.res).length+'|'+(performance.now()<memRevealUntil?1:0);
   if(key!==lastKey){ lastKey=key; renderDyn(k<0?-1:k); }
   autoSpeed(now);
   // misses
@@ -1391,6 +1472,20 @@ TSTR.forEach((st,i)=>{ const el=$('sc'+i); el.style.cursor='pointer'; el.title='
   window.gaugeAngle=A;
 })();
 const tf=m=>S.a4*Math.pow(2,(m-69)/12);
+let tunerC=null, tunerAt=0, strobePh=0, strobeT=0;
+function drawStrobe(){
+  const cv=$('strobe'); if(!cv) return; const g=cv.getContext('2d'), W=cv.width, H=cv.height, now=performance.now();
+  const dt=Math.min(0.05,(now-(strobeT||now))/1000); strobeT=now;
+  const live=tunerC!==null&&now-tunerAt<700, c=live?tunerC:0, good=live&&Math.abs(c)<=2;
+  strobePh+=c*dt*6;
+  g.fillStyle='#050b18'; g.fillRect(0,0,W,H);
+  const rows=[{p:80,k:1},{p:40,k:2},{p:20,k:4}], rh=(H-80)/3;
+  rows.forEach((r,i)=>{ const y=10+i*(rh+10), off=((strobePh*r.k)%r.p+r.p)%r.p;
+    g.fillStyle=live?(good?'#34d399':(Math.abs(c)<=10?'#f5b301':'#fb7185')):'#22386b';
+    for(let x=-r.p+off;x<W;x+=r.p) g.fillRect(x,y,r.p/2,rh); });
+  g.fillStyle='#9aa6c8'; g.font='600 26px Inter,sans-serif'; g.textAlign='center';
+  g.fillText(live?(good?'STABIL: TEPAT ✓':(c<0?'Bergerak ke kiri: RENDAH ('+c.toFixed(1)+' sen)':'Bergerak ke kanan: TINGGI (+'+c.toFixed(1)+' sen)')):'Petik satu tali…',W/2,H-14);
+}
 function setNeedle(c,col){ $('needle').style.transform='rotate('+gaugeAngle(c)+'deg)'; $('needle').style.color=col; }
 function updateTuner(){
   const now=performance.now();
@@ -1414,7 +1509,7 @@ function updateTuner(){
     }
     return;
   }
-  const st=TSTR[best.i], c=best.cents, good=Math.abs(c)<=5;
+  const st=TSTR[best.i], c=best.cents, good=Math.abs(c)<=5; tunerC=c; tunerAt=performance.now();
   $('tnote').innerHTML=st.n[0]+'<sub>'+st.n.slice(1)+'</sub>';
   $('tcents').textContent='Tali '+st.s+' · '+best.f.toFixed(1)+' Hz · '+(c>=0?'+':'')+c.toFixed(0)+' sen';
   const m=$('tmsg'); let col='#fff';
@@ -1533,6 +1628,9 @@ jenis:{g:'Asas',t:'Arpeggio, lick dan sambung posisi',h:()=>
  H('Arpeggio dan chord tone')+P('Arpeggio ialah nota sebuah chord dimainkan satu persatu. 1-3-5 ialah triad (contoh Am: A C E). 1-3-5-7 menambah nota ke-7 (contoh Am7: A C E G). Nota ini dipanggil chord tone, iaitu nota paling "selamat" dan paling melodik bila solo atas chord tersebut.')+
  P('Dalam app, pilih Jenis latihan → Arpeggio. Chord dibina dari kunci dan scale yang dipilih: scale minor beri chord minor (m7), Major beri maj7, Mixolydian beri dominant 7, Locrian beri m7♭5. Nama chord dipaparkan atas fretboard. Pilih Posisi untuk latih arpeggio dalam satu kotak.')+
  H('Lick harian')+P('Setiap hari app jana satu frasa pendek 6 hingga 9 nota dari scale dan kunci yang dipilih, dalam satu posisi, dan berakhir pada root. Lick sama sepanjang hari supaya boleh diulang sampai lancar, dan bertukar esok. Tukar kunci atau scale untuk dapat lick lain.')+
+ H('Mod ingat bentuk')+P('Hidupkan suis "Mod ingat bentuk" dalam tetapan Latihan. Semua bulatan nota pada fretboard disembunyikan, dan hanya kotak kawasan posisi kelihatan. Kau main posisi tu dari ingatan mengikut metronom. Bila nota salah atau terlepas, nota yang betul muncul sekejap sebagai petunjuk. Pilih satu Posisi dahulu supaya kotak kawasan dipaparkan.')+
+ H('Bend sasaran')+P('Pilih Jenis latihan → Bend sasaran, sambung input, kemudian tekan Mula. App beri nota pada tali 1 hingga 3 dalam kawasan posisi, dan berapa jauh perlu bend (½ tone atau 1 tone) supaya sampai nota scale seterusnya. Bar kuning menunjukkan pitch semasa. Tahan bend dalam zon hijau (±15 sen) sekejap untuk dikira berjaya. App juga beritahu sama ada bend terkurang atau terlebih.')+
+ H('Matlamat harian')+P('Tab Kemajuan ada bahagian Matlamat harian. Masa dikira setiap kali sesi Latihan atau Bend berjalan. Pilih matlamat 5 hingga 60 minit sehari. Kiraan api 🔥 ialah berapa hari berturut-turut matlamat tercapai. Kemajuan hari ini juga dipaparkan di atas fretboard.')+
  H('Sambung posisi tanpa putus')+P('Pilih Posisi → "Sambung posisi tanpa putus". App mainkan posisi dari bawah leher ke atas: posisi pertama naik, posisi seterusnya turun, kemudian naik semula, dan seterusnya. Nota terakhir satu posisi dekat dengan nota pertama posisi berikutnya, jadi kau belajar menukar posisi tanpa berhenti. Arah dikunci untuk mod ini.')},
 app:{g:'Aplikasi',t:'Cara guna aplikasi',h:()=>
  `<p class="np nh2" style="margin-top:0">Versi app: <b>${VER}</b> · <b>${VER_STAGE}</b></p>`+
@@ -1544,8 +1642,9 @@ app:{g:'Aplikasi',t:'Cara guna aplikasi',h:()=>
  P('Cara semak: sambung multi-effect ke telefon dengan kabel OTG, buka tab Jam dan tekan Kamera, kemudian buka Tetapan (ikon gear). Kalau senarai Input bunyi menunjukkan peranti USB atau nama multi-effect, ia boleh digunakan. Semak juga manual atau laman pengeluar untuk perkataan "USB OTG", "class compliant" atau "USB audio interface".')+
  P('Untuk bunyi Spotify masuk ke rakaman, multi-effect juga perlu menghantar bunyi dari telefon (playback USB) bercampur dengan gitar ke rakaman USB. Tidak semua model melakukannya.')+
  H('Rakaman Video Jam')+P('Dalam Tetapan Jam ada bahagian Rakaman. Kiraan masuk: 3 atau 5 saat dengan bunyi bip sebelum rakaman bermula, supaya sempat pegang gitar. Tekan butang rakam sekali lagi semasa kiraan untuk batal. Fade in dan fade out: bunyi naik perlahan di awal, dan bila tekan stop bunyi turun perlahan dulu sebelum rakaman dan Spotify berhenti. Teks atas video: nama lagu atau @nama kau dibakar terus ke dalam video, di penjuru pilihan.')+
+ H('Penanda masa')+P('Semasa merakam Video Jam, butang ★ Tanda muncul di sebelah kanan skrin. Tekan bila kau main bahagian yang best. Selepas rakaman, setiap penanda keluar sebagai butang di bawah video. Tekan untuk lompat terus ke bahagian tu (2 saat sebelum penanda).')+
  H('Sandaran')+P('Eksport ke fail menyimpan semua tetapan dan sejarah latihan dalam satu fail .json di Downloads. Import dari fail memulihkannya, contoh selepas tukar laptop atau clear browser. Butang ada di tab Kemajuan (laptop) dan dalam Tetapan Jam (telefon). Sejarah digabung, bukan dipadam.')+
- H('Tuner')+P('Tab Tuner menunjukkan nota yang kau petik dan sama ada ia sharp atau flat. Tekan pasak tali untuk dengar nota rujukan. A4 = 440 Hz secara default.')+
+ H('Tuner')+P('Tab Tuner menunjukkan nota yang kau petik dan sama ada ia sharp atau flat. Tekan pasak tali untuk dengar nota rujukan. A4 = 440 Hz secara default.')+P('Mod Strobe: tekan Strobe di atas tuner. Jalur bergerak ke kanan bila nota tinggi dan ke kiri bila rendah. Semakin laju jalur bergerak, semakin jauh dari nota. Bila jalur berhenti dan menjadi hijau, tali tepat hingga ±2 sen. Sesuai untuk set intonasi gitar di fret 12.')+
  H('Had app')+P('App mengesan satu nota pada satu masa. Hammer-on, pull-off dan chord tidak dikesan dengan tepat. Dengar bunyi gitar melalui headphone multi-effect dan bukan speaker laptop supaya tiada gema masuk ke mikrofon.')},
 tip:{g:'Aplikasi',t:'Tip latihan',h:()=>
  H('Mula perlahan')+P('Mulakan pada 60 BPM atau lebih perlahan. Ketepatan lebih penting dari kelajuan. Naikkan 5 BPM hanya bila skor Tepat melebihi 90 peratus.')+
@@ -1617,7 +1716,44 @@ $('tabTuner').onclick=()=>setMode('tuner');
 $('tabPractice').onclick=()=>setMode('practice'); $('tabNota').onclick=()=>setMode('nota'); $('tabProg').onclick=()=>setMode('prog'); $('tabJam').onclick=()=>setMode('jam');
 
 // ---------- Controls ----------
-$('btnGo').onclick=()=>{ if(running) stopSession(); else startSession(); };
+const bendS={on:false,list:[],i:0,ok:0,tries:0,hold:0,peak:0,up:false,wall:0,cool:0};
+function bendCur(){ return bendS.list[bendS.i%Math.max(1,bendS.list.length)]; }
+function bendShow(){
+  const x=bendCur(); if(!x) return; const amtTxt=x.amt===2?'1 tone (penuh)':'½ tone (separuh)';
+  $('bendTxt').innerHTML=`Bend <b>tali ${x.s+1} fret ${x.f}</b> (${nn(x.m)}) naik <b>${amtTxt}</b> → <b>${nn(x.t)}</b>`;
+  $('bendCnt').textContent=bendS.on?`Berjaya ${bendS.ok} · Cubaan ${bendS.tries} · ${ (bendS.i%bendS.list.length)+1}/${bendS.list.length}`:`${bendS.list.length} sasaran dalam kawasan ini`;
+  const span=x.amt*100+100; $('bendZone').style.left=((x.amt*100-15)/span*100)+'%'; $('bendZone').style.width=(30/span*100)+'%';
+  $('bendLblT').style.left=(x.amt*100/span*100)+'%'; $('bendLblT').textContent='sasaran '+nn(x.t);
+  renderDyn(bendS.i%bendS.list.length);
+  $('playNow').innerHTML=`Bend <b class="pn">${nn(x.m)}</b> → <b class="pn">${nn(x.t)}</b> pada tali <b>${x.s+1}</b>, fret <b>${x.f}</b>`;
+}
+function bendStart(){
+  if(!node){ toast('Sambung input dulu (Sambung input), kemudian tekan Mula.',4500); return; }
+  onSeqChange(); bendS.on=true; bendS.i=0; bendS.ok=0; bendS.tries=0; bendS.hold=0; bendS.peak=0; bendS.up=false; bendS.wall=performance.now(); running='bend';
+  $('btnGo').textContent='■ Henti (Space)'; $('btnGo').classList.add('stop'); $('bendFb').textContent='Petik nota asal, kemudian bend perlahan sampai bar kuning masuk zon hijau.'; $('bendFb').style.color='#fff'; bendShow();
+}
+function bendStop(){
+  if(bendS.on) logPractice((performance.now()-bendS.wall)/1000);
+  bendS.on=false; running=false; $('bendCur').classList.remove('on');
+  $('btnGo').textContent='▶ Mula (Space)'; $('btnGo').classList.remove('stop');
+  if(bendS.tries) $('bendFb').textContent=`Sesi tamat: ${bendS.ok} berjaya daripada ${bendS.tries} cubaan.`;
+}
+function bendTick(){
+  if(!bendS.on) return; if(S.ptype!=='bend'||S.mode!=='practice'){ bendStop(); return; } const x=bendCur(), now=performance.now(); if(!x) return;
+  const fresh=now-curAt<150&&curFreq>0, el=$('bendCur'), span=x.amt*100+100, tgt=x.amt*100;
+  if(now<bendS.cool){ return; }
+  if(!fresh){ el.classList.remove('on');
+    if(bendS.up){ bendS.up=false; bendS.tries++; const d=Math.round(bendS.peak-tgt); $('bendFb').textContent=d<0?`Terkurang ${-d} sen (puncak +${Math.round(bendS.peak)}). Tolak lagi sedikit.`:`Terlebih ${d} sen. Bend kurang sedikit.`; $('bendFb').style.color=d<0?COL.early:COL.late; bendS.peak=0; bendShow(); }
+    bendS.hold=0; return; }
+  let c=1200*Math.log2(curFreq/(S.a4*Math.pow(2,(x.m-69)/12))); c-=1200*Math.round((c-tgt/2)/1200);
+  if(c<-80||c>span+60){ el.classList.remove('on'); return; }
+  el.classList.add('on'); el.style.left=Math.max(0,Math.min(100,c/span*100))+'%';
+  if(c>40) bendS.up=true; bendS.peak=Math.max(bendS.peak,c);
+  if(Math.abs(c-tgt)<=15){ if(!bendS.hold) bendS.hold=now; el.style.background='#34d399';
+    if(now-bendS.hold>350){ bendS.ok++; bendS.tries++; bendS.up=false; bendS.peak=0; bendS.hold=0; $('bendFb').textContent='TEPAT ✓ Bend sampai '+nn(x.t)+'!'; $('bendFb').style.color=COL.ok; bendS.i++; bendS.cool=now+700; setTimeout(bendShow,700); } }
+  else { bendS.hold=0; el.style.background=c<tgt?'#f5b301':'#fb7185'; }
+}
+$('btnGo').onclick=()=>{ if(S.ptype==='bend'){ if(bendS.on) bendStop(); else bendStart(); return; } if(bendS.on) bendStop(); if(running) stopSession(); else startSession(); };
 $('btnCal').onclick=()=>startCalib();
 document.addEventListener('keydown',e=>{
   if(S.mode==='practice' && e.code==='Space' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){ e.preventDefault(); $('btnGo').click(); }
@@ -1656,9 +1792,11 @@ document.addEventListener('click',e=>{ if(e.target.closest('button')) uiClick();
 
 // ---------- Tab bergerak ----------
 let hwyKey=null;
-let deckRT=0; window.addEventListener('resize',()=>{ hwyKey=null; try{ DECK_CORR=0; deckApply(); applyView.big=null; applyView(); }catch(e){} });
+let deckRT=0; window.addEventListener('pagehide',()=>{ try{ if(running==='play') stopSession(); if(bendS.on) bendStop(); }catch(e){} });
+window.addEventListener('resize',()=>{ hwyKey=null; try{ DECK_CORR=0; deckApply(); applyView.big=null; applyView(); }catch(e){} });
 function applyView(){
   if(!['board','both'].includes(S.view)) S.view='tab';
+  if(S.mem) S.view='board';
   $('boardPanel').dataset.view=S.view; hwyKey=null;
   if(document.body.classList.contains('deck')&&S.mode==='practice'){ const dh=window.innerHeight<700?212:window.innerHeight<760?232:Math.min(290,window.innerHeight*0.3); document.documentElement.style.setProperty('--deckH',dh+'px'); const t=$('boardPanel').getBoundingClientRect().top+window.scrollY+48; document.documentElement.style.setProperty('--stageAvail',Math.max(160,window.innerHeight-t-dh-60)+'px'); }
   const mob=window.innerWidth<=900, shown=(mob&&S.view==='both')?'tab':S.view;
@@ -1691,7 +1829,7 @@ function hwyTick(){
   if(sess&&sess.mode==='play'&&ctx){ drawHwy((ctx.currentTime-outLat())-sess.stepStart); hwyKey=null; }
   else { const k=(seq.length)+'|'+S.bpm+'|'+S.per+'|'+(plan&&plan[0]&&plan[0].f)+'|'+(plan&&plan[1]&&plan[1].f)+'|'+S.key+S.scale+S.pos+S.ptype+(sess?'s':''); if(k!==hwyKey){ hwyKey=k; drawHwy(0); } }
 }
-deckApply(); applyView();
+deckApply(); applyView(); try{ tvApply(); renderGoal(); }catch(e){}
 
 // ---------- Sejarah dan kemajuan ----------
 const HKEY='scaleHistory';
@@ -1713,6 +1851,7 @@ function lineChart(pts,ymax,color,unit){
   return h+'</svg>';
 }
 function renderProgress(){
+  try{ renderGoal(); }catch(e){}
   const h=loadHist(), w=$('progWrap');
   if(!h.length){ w.innerHTML='<section class="panel"><div class="pempty">Belum ada sejarah. Latih satu sesi (sekurang-kurangnya 8 nota) dan keputusan akan disimpan di sini.</div></section>'; return; }
   const days={}; h.forEach(r=>{ const k=dayKey(r.t); const d=days[k]||(days[k]={ok:0,tot:0,bpm:0,n:0,t:r.t}); d.ok+=r.ok; d.tot+=r.total; d.n++; if(r.ok/r.total>=0.9) d.bpm=Math.max(d.bpm,r.bpm); });
@@ -1795,6 +1934,7 @@ const _uiFromS=uiFromS; uiFromS=function(){ _uiFromS(); buildKeyPills(); };
 buildKeyPills(); renderStats();
 
 // ---------- Video Jam ----------
+let vjMarks=[];
 let vjInIsUsb=false; let vjVid=null, vjAudS=null, vjFacing='user', vjRecObj=null, vjChunks=[], vjT0=0, vjTimer=null, vjAn=null, vjActx=null, vjWake=null, vjN=0;
 const isAndroid=/Android/i.test(navigator.userAgent);
 $('vjSpot').href=isAndroid?'intent://open#Intent;scheme=spotify;package=com.spotify.music;S.browser_fallback_url=https%3A%2F%2Fopen.spotify.com;end':'https://open.spotify.com';
@@ -1889,15 +2029,16 @@ $('vjRec').onclick=async()=>{
   catch(e){ toast('Tak dapat mula rakam: '+e.message); vjRecObj=null; if(vjWm){ vjWm.stop(); vjWm=null; } return; }
   vjChunks=[]; vjRecObj.ondataavailable=e=>{ if(e.data&&e.data.size) vjChunks.push(e.data); };
   vjRecObj.onstop=()=>{
-    clearInterval(vjTimer); $('vjRec').classList.remove('on','fading'); $('vjRecDot').classList.remove('on'); if(vjWm){ vjWm.stop(); vjWm=null; } vjFadeTo(0.97,0);
+    clearInterval(vjTimer); $('vjMark').classList.remove('on'); const marks=vjMarks.slice(); $('vjRec').classList.remove('on','fading'); $('vjRecDot').classList.remove('on'); if(vjWm){ vjWm.stop(); vjWm=null; } vjFadeTo(0.97,0);
     try{ vjWake&&vjWake.release(); }catch(e){} vjWake=null;
     const type=vjRecObj.mimeType||'video/webm', blob=new Blob(vjChunks,{type}), url=URL.createObjectURL(blob), ext=type.includes('mp4')?'mp4':'webm';
     const d=new Date(), nm='videojam-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+String(d.getSeconds()).padStart(2,'0')+'.'+ext;
     const dur=(performance.now()-vjT0)/1000; vjN++; vjRecObj=null;
     if(vjN===1) $('vjList').innerHTML='';
     const el=document.createElement('div'); el.className='vjitem';
-    el.innerHTML=`<div class="rt"><span>Video ${vjN} · ${vjFmt(dur)}</span><span>${(blob.size/1048576).toFixed(1)} MB · ${ext.toUpperCase()}</span></div><video controls playsinline src="${url}"></video><div class="vjbtns"><a href="${url}" download="${nm}">Simpan semula</a><button type="button">Kongsi</button></div>`;
-    el.querySelector('button').onclick=async()=>{ const f=new File([blob],nm,{type}); if(navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f],title:'Video jam'}); }catch(e){} } else toast('Kongsi tak disokong di browser ini. Guna Simpan.'); };
+    el.innerHTML=`<div class="rt"><span>Video ${vjN} · ${vjFmt(dur)}</span><span>${(blob.size/1048576).toFixed(1)} MB · ${ext.toUpperCase()}</span></div><video controls playsinline src="${url}"></video>${marks.length?`<div class="vjmarks">${marks.map((t,i)=>`<button type="button" data-t="${t}">★${i+1} · ${vjFmt(t)}</button>`).join('')}</div>`:''}<div class="vjbtns"><a href="${url}" download="${nm}">Simpan semula</a><button type="button">Kongsi</button></div>`;
+    el.querySelectorAll('.vjmarks button').forEach(b=>b.onclick=()=>{ const v=el.querySelector('video'); v.currentTime=Math.max(0,Number(b.dataset.t)-2); v.play().catch(()=>{}); });
+    el.querySelector('.vjbtns button').onclick=async()=>{ const f=new File([blob],nm,{type}); if(navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f],title:'Video jam'}); }catch(e){} } else toast('Kongsi tak disokong di browser ini. Guna Simpan.'); };
     $('vjList').prepend(el);
     try{ const a=document.createElement('a'); a.href=url; a.download=nm; a.style.display='none'; document.body.appendChild(a); a.click(); setTimeout(()=>a.remove(),1000); toast('Video disimpan automatik ke folder Downloads: '+nm,4500); }
     catch(e){ toast('Tak dapat simpan automatik. Tekan Simpan untuk muat turun.',4000); }
@@ -1905,7 +2046,7 @@ $('vjRec').onclick=async()=>{
   };
   clipN=0; try{ vjActx.resume(); }catch(e){}
   { const fi=Number(S.fadeIn)||0; if(fi>0&&afx){ try{ const g=afx.out.gain, t=vjActx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(0.0001,t); g.linearRampToValueAtTime(0.97,t+fi); }catch(e){} } else vjFadeTo(0.97,0); }
-  vjRecObj.start(1000); vjT0=performance.now();
+  vjRecObj.start(1000); vjT0=performance.now(); vjMarks=[]; $('vjMark').classList.add('on');
   $('vjRec').classList.add('on'); $('vjRecDot').classList.add('on');
   vjTimer=setInterval(()=>{ $('vjTime').textContent=vjFmt((performance.now()-vjT0)/1000); },250);
   try{ vjWake=await navigator.wakeLock.request('screen'); }catch(e){}
@@ -1917,6 +2058,8 @@ document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='hidden'&&vjRecObj) toast('Rakaman mungkin terhenti bila keluar dari app.',4000);
 });
 navigator.mediaDevices&&navigator.mediaDevices.addEventListener&&navigator.mediaDevices.addEventListener('devicechange',vjListAud);
+$('vjMark').addEventListener('click',e=>{ e.stopPropagation(); if(!vjRecObj) return; const t=(performance.now()-vjT0)/1000; vjMarks.push(t); const b=$('vjMark'); b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); toast('★ Tanda '+vjMarks.length+' · '+vjFmt(t),1500); });
+['pointerdown','touchstart'].forEach(ev=>$('vjMark').addEventListener(ev,e=>e.stopPropagation(),{passive:true}));
 let vjWasOn=false;
 function vjStopCam(){
   if(vjRecObj) return false;
