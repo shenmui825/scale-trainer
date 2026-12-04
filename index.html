@@ -52,6 +52,8 @@ body[data-mode=practice] .mode-tuner{display:none!important}
 body:not([data-mode=nota]) .mode-nota{display:none!important}
 body:not([data-mode=prog]) .mode-prog{display:none!important}
 body:not([data-mode=jam]) .mode-jam{display:none!important}
+body:not([data-mode=patch]) .mode-patch{display:none!important}
+body[data-mode=patch] .mode-tuner,body[data-mode=patch] .mode-practice,body[data-mode=patch] .mode-nota,body[data-mode=patch] .mode-prog,body[data-mode=patch] .mode-jam,body[data-mode=patch] .app>section.panel:not(.mode-patch){display:none!important}
 body[data-mode=jam] .mode-tuner,body[data-mode=jam] .mode-practice,body[data-mode=jam] .mode-nota,body[data-mode=jam] .mode-prog{display:none!important}
 body[data-mode=nota] .mode-jam,body[data-mode=prog] .mode-jam{display:none!important}
 body[data-mode=prog] .mode-tuner,body[data-mode=prog] .mode-practice,body[data-mode=prog] .mode-nota,body[data-mode=prog] .app>section.panel:not(.mode-prog){display:none!important}
@@ -321,6 +323,32 @@ body[data-ptype=bend] .bendp{display:block}
 .vjmarks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.vjmarks button{border:1px solid #f5b301;background:rgba(245,179,1,.12);color:#ffd666;border-radius:999px;padding:6px 12px;font-weight:800;min-height:36px;cursor:pointer}
 body.mem #hwy{display:none!important}
 
+/* ===== Semak Patch ===== */
+.pt-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:12px}
+.pt-open{background:#f5b301;color:#1a1200;font-weight:800;border-radius:12px;padding:12px 18px;cursor:pointer;white-space:nowrap}
+.pt-drop{border:2px dashed #2a3a63;border-radius:16px;padding:40px;text-align:center;color:#9aa6c8}.pt-drop.over{border-color:#f5b301;color:#fff}
+#ptBody .pt-drop{display:none}
+.pt-info{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:12px}
+.pt-pn{font-size:26px;font-weight:900;color:#7fe0dc;margin-right:10px}
+.pt-meta{color:#9aa6c8;font-size:14px;flex:1}
+.pt-chain{display:flex;flex-wrap:wrap;gap:10px;padding:14px;background:#050b18;border-radius:14px;margin-bottom:14px}
+.pt-b{width:74px;height:62px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:#111;cursor:pointer;border:3px solid transparent;position:relative}
+.pt-b small{font-size:10px;font-weight:700;opacity:.75}
+.pt-b.off{filter:grayscale(1) brightness(.45);color:#ddd}
+.pt-b.sel{border-color:#34d399;box-shadow:0 0 14px rgba(52,211,153,.6)}
+.pt-b .pt-flag{position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#fff}
+.pt-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}
+.pt-blk,.pt-res{background:#0b1a38;border:1px solid #22386b;border-radius:14px;padding:14px}
+.pt-bt{font-weight:800;margin-bottom:10px}
+.pt-knobs{display:flex;flex-wrap:wrap;gap:18px}
+.pt-k{text-align:center;width:96px}.pt-k svg{width:86px;height:86px}.pt-k b{display:block;font-size:12.5px;color:#cfd6ea;margin-top:2px}.pt-k small{display:block;font-size:11px;font-weight:700}
+.pt-row{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #1b2c55;font-size:14px}.pt-row:last-child{border:0}
+.pt-row i{font-style:normal;font-weight:900;width:20px}
+.pt-tgt{margin-top:14px;background:#0b1a38;border:1px solid #22386b;border-radius:14px;padding:14px}
+.pt-tgt table{width:100%;border-collapse:collapse}.pt-tgt td,.pt-tgt th{padding:6px 8px;text-align:left;border-bottom:1px solid #1b2c55;font-size:14px}
+.pt-tgt input{width:70px;background:#06122b;color:#fff;border:1px solid #2a3a63;border-radius:8px;padding:6px}
+@media(max-width:1000px){.pt-grid{grid-template-columns:1fr}}
+
 /* ===== Video Jam ===== */
 #jamWrap{max-width:720px;margin:0 auto}
 .jh{margin:0 0 10px;font-size:17px}
@@ -471,7 +499,7 @@ body[data-mode=jam] .app>section.panel:not(.mode-jam){display:none!important}
 </style>
 </head>
 <body>
-<nav class="tabs rail" aria-label="Menu"><div class="rlogo" aria-hidden="true"><img src="icons/icon-192.png" alt=""></div><button class="tab" id="tabTuner" title="Tuner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M5 8l2 2M19 8l-2 2"/><path d="M4 18a8 8 0 0 1 16 0"/><path d="M12 18l3-5"/></svg><span>Tuner</span></button><button class="tab" id="tabPractice" title="Latihan scale"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg><span>Latihan</span></button><button class="tab" id="tabJam" title="Jam dengan Spotify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="3" y="14" width="4" height="6" rx="1"/><rect x="17" y="14" width="4" height="6" rx="1"/></svg><span>Jam</span></button><button class="tab" id="tabProg" title="Kemajuan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h16"/><path d="M7 15l4-4 3 3 5-6"/></svg><span>Kemajuan</span></button><button class="tab" id="tabNota" title="Informasi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h6"/></svg><span>Informasi</span></button></nav>
+<nav class="tabs rail" aria-label="Menu"><div class="rlogo" aria-hidden="true"><img src="icons/icon-192.png" alt=""></div><button class="tab" id="tabTuner" title="Tuner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M5 8l2 2M19 8l-2 2"/><path d="M4 18a8 8 0 0 1 16 0"/><path d="M12 18l3-5"/></svg><span>Tuner</span></button><button class="tab" id="tabPractice" title="Latihan scale"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg><span>Latihan</span></button><button class="tab" id="tabJam" title="Jam dengan Spotify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="3" y="14" width="4" height="6" rx="1"/><rect x="17" y="14" width="4" height="6" rx="1"/></svg><span>Jam</span></button><button class="tab" id="tabProg" title="Kemajuan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h16"/><path d="M7 15l4-4 3 3 5-6"/></svg><span>Kemajuan</span></button><button class="tab" id="tabPatch" title="Semak Patch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="12" r="3.2"/><circle cx="17" cy="12" r="3.2"/><path d="M7 8.8V5M17 8.8V5M7 15.2V19M17 15.2V19"/></svg><span>Patch</span></button><button class="tab" id="tabNota" title="Informasi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h6"/></svg><span>Informasi</span></button></nav>
 <div class="app">
 <header><h1 id="appTitle">🎸 Video Jamming</h1><span id="status" class="chip">Input belum disambung</span><button id="btnInstall" type="button" style="display:none;margin-left:8px;background:#f5b301;color:#1a1200;border:0;border-radius:10px;padding:8px 12px;font-weight:800;min-height:40px;cursor:pointer">⬇ Pasang ikon</button></header>
 
@@ -646,6 +674,24 @@ body[data-mode=jam] .app>section.panel:not(.mode-jam){display:none!important}
  <section class="panel"><h3 class="jh">Rakaman</h3><div id="vjList"><div class="hint">Belum ada rakaman.</div></div></section>
  </div>
 </div>
+<section class="panel mode-patch" id="patchPanel">
+ <div class="pt-hd">
+  <div><h3 class="jh" style="margin:0">Semak Patch MG-50Li</h3><div class="hint">Buka fail preset yang dieksport dari NUX Audio app (.mg50Preset). Aplikasi hanya membaca fail, tidak mengubah MG-50Li.</div></div>
+  <label class="pt-open">📂 Buka preset<input type="file" id="ptFile" accept=".mg50Preset,.mg50preset" hidden></label>
+ </div>
+ <div id="ptDrop" class="pt-drop">Seret fail <b>.mg50Preset</b> ke sini, atau tekan <b>Buka preset</b>.</div>
+ <div id="ptBody" style="display:none">
+  <div class="pt-info"><div><span class="pt-pn" id="ptName">—</span><span class="hint" id="ptFileName"></span></div><div class="pt-meta" id="ptMeta"></div><div class="tvsw" id="ptScenes"><button data-sc="0" class="on">S1</button><button data-sc="1">S2</button><button data-sc="2">S3</button></div></div>
+  <div class="pt-chain" id="ptChain"></div>
+  <div class="pt-grid">
+   <div class="pt-blk"><div class="pt-bt" id="ptBlkTitle"></div><div class="pt-knobs" id="ptKnobs"></div></div>
+   <div class="pt-res"><div class="pt-bt">Keputusan semakan</div><div id="ptResult"></div>
+    <div class="row" style="margin-top:10px;gap:8px"><button type="button" id="ptSetTgt">🎯 Jadikan preset ini sasaran (±5)</button><button type="button" id="ptEditTgt">✎ Ubah sasaran</button></div>
+   </div>
+  </div>
+  <div id="ptTgtEd" class="pt-tgt" style="display:none"></div>
+ </div>
+</section>
 <div class="mode-prog" id="goalWrap"></div>
 <div class="mode-prog" id="progWrap"></div>
 <div class="mode-prog"><section class="panel bkpanel"><h3 class="jh">Sandaran tetapan dan kemajuan</h3><p class="bknote">Simpan semua tetapan dan sejarah latihan ke satu fail. Guna fail ni untuk pulihkan bila tukar laptop/telefon atau lepas clear browser.</p><div class="bkbtns"><button type="button" class="bkExp">⬇ Eksport ke fail</button><button type="button" class="bkImp">⬆ Import dari fail</button></div></section></div>
@@ -741,7 +787,7 @@ registerProcessor('det', Det);
 </script>
 
 <script id="main">
-const VER="1.3.0 (1 Dis 2026)";
+const VER="1.4.0 (4 Dis 2026)";
 const IS_TOUCHDEV=(()=>{ try{ if(navigator.userAgentData&&navigator.userAgentData.mobile) return true; }catch(e){} const ua=navigator.userAgent||''; if(/Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|Kindle/i.test(ua)) return true; if(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1) return true; return false; })();
 document.body.classList.toggle('touchdev',IS_TOUCHDEV);
 const VER_STAGE=/^0\./.test(VER)?"Draf":"Final";
@@ -1642,6 +1688,7 @@ app:{g:'Aplikasi',t:'Cara guna aplikasi',h:()=>
  P('Cara semak: sambung multi-effect ke telefon dengan kabel OTG, buka tab Jam dan tekan Kamera, kemudian buka Tetapan (ikon gear). Kalau senarai Input bunyi menunjukkan peranti USB atau nama multi-effect, ia boleh digunakan. Semak juga manual atau laman pengeluar untuk perkataan "USB OTG", "class compliant" atau "USB audio interface".')+
  P('Untuk bunyi Spotify masuk ke rakaman, multi-effect juga perlu menghantar bunyi dari telefon (playback USB) bercampur dengan gitar ke rakaman USB. Tidak semua model melakukannya.')+
  H('Rakaman Video Jam')+P('Dalam Tetapan Jam ada bahagian Rakaman. Kiraan masuk: 3 atau 5 saat dengan bunyi bip sebelum rakaman bermula, supaya sempat pegang gitar. Tekan butang rakam sekali lagi semasa kiraan untuk batal. Fade in dan fade out: bunyi naik perlahan di awal, dan bila tekan stop bunyi turun perlahan dulu sebelum rakaman dan Spotify berhenti. Teks atas video: nama lagu atau @nama kau dibakar terus ke dalam video, di penjuru pilihan.')+
+ H('Semak Patch (MG-50Li)')+P('Tab Patch (laptop) membaca fail preset .mg50Preset yang dieksport dari NUX Audio app: tekan ••• → Export dalam NUX Audio, kemudian Buka preset di sini (atau seret fail). Rantai blok dan nilai knob dipaparkan untuk scene S1, S2 dan S3. Tekan "Jadikan preset ini sasaran" pada preset yang bunyinya kau suka, atau "Ubah sasaran" untuk tetapkan julat sendiri. Kemudian buka preset lain dan app tunjuk ✓ atau ✗ dengan cadangan naik atau turunkan. App hanya membaca fail, tidak mengubah MG-50Li. Nama knob yang dah dipetakan: AMP (NAM Loader), DLY, RVB dan MOD model asas. Model lain dipaparkan sebagai P1, P2 dan seterusnya.')+
  H('Penanda masa')+P('Semasa merakam Video Jam, butang ★ Tanda muncul di sebelah kanan skrin. Tekan bila kau main bahagian yang best. Selepas rakaman, setiap penanda keluar sebagai butang di bawah video. Tekan untuk lompat terus ke bahagian tu (2 saat sebelum penanda).')+
  H('Sandaran')+P('Eksport ke fail menyimpan semua tetapan dan sejarah latihan dalam satu fail .json di Downloads. Import dari fail memulihkannya, contoh selepas tukar laptop atau clear browser. Butang ada di tab Kemajuan (laptop) dan dalam Tetapan Jam (telefon). Sejarah digabung, bukan dipadam.')+
  H('Tuner')+P('Tab Tuner menunjukkan nota yang kau petik dan sama ada ia sharp atau flat. Tekan pasak tali untuk dengar nota rujukan. A4 = 440 Hz secara default.')+P('Mod Strobe: tekan Strobe di atas tuner. Jalur bergerak ke kanan bila nota tinggi dan ke kiri bila rendah. Semakin laju jalur bergerak, semakin jauh dari nota. Bila jalur berhenti dan menjadi hijau, tali tepat hingga ±2 sen. Sesuai untuk set intonasi gitar di fret 12.')+
@@ -1699,21 +1746,21 @@ function renderNota(){
 }
 
 // ---------- Mod ----------
-const MODE_TITLE={tuner:'Guitar Tuner',practice:'Latihan Scale',jam:'Video Jamming',prog:'Kemajuan',nota:'Informasi'};
+const MODE_TITLE={tuner:'Guitar Tuner',practice:'Latihan Scale',jam:'Video Jamming',prog:'Kemajuan',nota:'Informasi',patch:'Semak Patch'};
 function setMode(m){
   if(m==='jam'&&!IS_TOUCHDEV) m='practice';
-  if((m==='practice'||m==='prog')&&IS_TOUCHDEV) m='tuner';
+  if((m==='practice'||m==='prog'||m==='patch')&&IS_TOUCHDEV) m='tuner';
   if(m==='practice') setTimeout(()=>{ try{ DECK_CORR=0; applyView.big=null; applyView(); }catch(e){} },30);
   if(S.mode==='jam'&&m!=='jam'&&typeof vjStopCam==='function') vjStopCam();
   if(S.mode&&S.mode!=='jam'&&m==='jam') S.lastMode=S.mode;
   S.mode=m; save(); document.body.dataset.mode=m;
   { const t=MODE_TITLE[m]||'Video Jamming'; $('appTitle').textContent='🎸 '+t; document.title=t; }
-  $('tabTuner').classList.toggle('on',m==='tuner'); $('tabPractice').classList.toggle('on',m==='practice'); $('tabNota').classList.toggle('on',m==='nota'); $('tabProg').classList.toggle('on',m==='prog'); $('tabJam').classList.toggle('on',m==='jam');
+  $('tabTuner').classList.toggle('on',m==='tuner'); $('tabPractice').classList.toggle('on',m==='practice'); $('tabNota').classList.toggle('on',m==='nota'); $('tabProg').classList.toggle('on',m==='prog'); $('tabPatch').classList.toggle('on',m==='patch'); $('tabJam').classList.toggle('on',m==='jam');
   if(m!=='practice') stopSession(); if(m==='nota') renderNota(); if(m==='prog') renderProgress(); if(m==='jam') renderJam();
   tbuf=[]; lastKey='';
 }
 $('tabTuner').onclick=()=>setMode('tuner');
-$('tabPractice').onclick=()=>setMode('practice'); $('tabNota').onclick=()=>setMode('nota'); $('tabProg').onclick=()=>setMode('prog'); $('tabJam').onclick=()=>setMode('jam');
+$('tabPractice').onclick=()=>setMode('practice'); $('tabNota').onclick=()=>setMode('nota'); $('tabProg').onclick=()=>setMode('prog'); $('tabJam').onclick=()=>setMode('jam'); $('tabPatch').onclick=()=>setMode('patch');
 
 // ---------- Controls ----------
 const bendS={on:false,list:[],i:0,ok:0,tries:0,hold:0,peak:0,up:false,wall:0,cool:0};
@@ -1870,6 +1917,85 @@ function renderProgress(){
   <button id="pClear" style="margin-top:14px">Padam sejarah</button></section>`;
   let armed=false; $('pClear').onclick=()=>{ if(!armed){ armed=true; $('pClear').textContent='Tekan sekali lagi untuk padam semua'; setTimeout(()=>{ armed=false; if($('pClear')) $('pClear').textContent='Padam sejarah'; },4000); return; } localStorage.removeItem(HKEY); renderProgress(); };
 }
+
+// ---------- Semak Patch (MG-50Li .mg50Preset) ----------
+// Format disahkan dengan preset PojieClean: 3 scene, setiap scene 14 slot x 18 bait [on][blok][model][nilai...]
+const PT_BLK={1:{n:'GATE',c:'#9aa82a'},2:{n:'CMP',c:'#f2e41b'},3:{n:'EFX',c:'#c9c9c9'},4:{n:'AMP',c:'#e53935'},5:{n:'IR',c:'#b8c4d6'},6:{n:'EQ',c:'#e6e6e6'},7:{n:'DLY',c:'#7fe0dc'},8:{n:'RVB',c:'#b06ad9'},9:{n:'S/R',c:'#b8c4d6'},10:{n:'WAH',c:'#f39c4b'},11:{n:'MOD',c:'#3d6fe8'}};
+const PT_PAR={'4:98':['INPUT','BASS','MIDDLE','TREBLE','OUTPUT'],'7:1':['E.LEVEL','F.BACK','D.TIME'],'8:1':['DECAY','PRE.D','LIVELINESS','LEVEL'],'11:1':['RATE','DEPTH']};
+const PT_SCENE0=0x50, PT_STRIDE=0x157;
+let PT=null, ptScene=0, ptSel=null;
+function ptParse(buf,fname){
+  const d=new Uint8Array(buf), txt=(a,b)=>{ let t=''; for(let i=a;i<b&&d[i];i++) t+=String.fromCharCode(d[i]); return t; };
+  if(txt(0,14)!=='NUXGeneralData') throw new Error('Bukan fail preset NUX (tiada tanda NUXGeneralData).');
+  if(!txt(0x24,0x30).includes('MG-50')) throw new Error('Fail ini bukan untuk MG-50Li ('+txt(0x24,0x30)+').');
+  const scenes=[];
+  for(let n=0;n<3;n++){
+    const b=PT_SCENE0+n*PT_STRIDE; if(b+0x150>d.length) break;
+    const blocks=[];
+    for(let k=0;k<14;k++){ const o=b+k*18, id=d[o+1]; if(!id||id>15) continue; blocks.push({on:d[o]===1,id,model:d[o+2],vals:Array.from(d.slice(o+3,o+18)),slot:k}); }
+    scenes.push({name:txt(b+0x13e,b+0x14e),tempo:d[b+0x123],blocks});
+  }
+  let nam=''; for(let i=0;i<Math.min(d.length,8000)-4;i++){ if(d[i]===73&&d[i+1]===77&&d[i+2]===71&&d[i+3]===95){ nam=txt(i+8,i+40).trim(); break; } }
+  return {file:fname,scenes,nam};
+}
+function ptNames(b){ const k=b.id+':'+b.model; if(PT_PAR[k]) return PT_PAR[k]; let last=-1; b.vals.forEach((v,i)=>{ if(v) last=i; }); return b.vals.slice(0,Math.max(1,last+1)).map((_,i)=>'P'+(i+1)); }
+function ptModelName(b){ if(b.id===4&&b.model===98) return 'NAM Loader'+(PT.nam?': '+PT.nam:''); if(b.id===4) return 'Amp model #'+b.model; return 'Model #'+b.model; }
+const ptKey=(b,i)=>b.id+':'+b.model+':'+i;
+function ptCheck(b){ // -> [{i,name,v,st:'ok'|'lo'|'hi',t}]
+  const tg=S.ptTgt||{}, out=[]; ptNames(b).forEach((nm,i)=>{ const t=tg[ptKey(b,i)]; if(!t) return; const v=b.vals[i]; out.push({i,name:nm,v,t,st:v<t.min?'lo':v>t.max?'hi':'ok'}); }); return out;
+}
+function ptKnob(v,name,chk){
+  const a0=135, sweep=270, ang=a0+sweep*Math.max(0,Math.min(100,v))/100, r=34, cx=43, cy=43;
+  const pt=a=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)];
+  const [x0,y0]=pt(a0),[x1,y1]=pt(ang),[x2,y2]=pt(a0+sweep), big=(ang-a0)>180?1:0;
+  const col=chk?(chk.st==='ok'?'#34d399':'#fb7185'):'#7fe0dc';
+  return `<div class="pt-k"><svg viewBox="0 0 86 86"><path d="M${x0} ${y0} A${r} ${r} 0 1 1 ${x2} ${y2}" fill="none" stroke="#2a3557" stroke-width="7" stroke-linecap="round"/>${v>0?`<path d="M${x0} ${y0} A${r} ${r} 0 ${big} 1 ${x1} ${y1}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round"/>`:''}<text x="43" y="50" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">${v}</text></svg><b>${name}</b>${chk?`<small style="color:${col}">${chk.st==='ok'?'✓ ':'✗ '}${chk.t.min}–${chk.t.max}</small>`:''}</div>`;
+}
+function ptRender(){
+  if(!PT){ $('ptBody').style.display='none'; $('ptDrop').style.display='block'; return; }
+  $('ptBody').style.display='block'; $('ptDrop').style.display='none';
+  const sc=PT.scenes[ptScene]||PT.scenes[0];
+  $('ptName').textContent=sc.name||'(tanpa nama)'; $('ptFileName').textContent=PT.file;
+  $('ptMeta').textContent=`♩ = ${sc.tempo} · ${sc.blocks.filter(b=>b.on).length} blok aktif`+(PT.nam?' · Amp: '+PT.nam:'');
+  document.querySelectorAll('#ptScenes button').forEach(b=>b.classList.toggle('on',Number(b.dataset.sc)===ptScene));
+  if(ptSel===null||!sc.blocks.find(b=>b.id===ptSel)) ptSel=(sc.blocks.find(b=>b.id===7)||sc.blocks[0]||{}).id;
+  $('ptChain').innerHTML=sc.blocks.map(b=>{ const m=PT_BLK[b.id]||{n:'#'+b.id,c:'#999'}, ck=ptCheck(b), bad=ck.some(x=>x.st!=='ok');
+    return `<div class="pt-b ${b.on?'':'off'} ${b.id===ptSel?'sel':''}" data-id="${b.id}" style="background:${m.c}">${m.n}1<small>${b.on?'ON':'OFF'}</small>${ck.length?`<span class="pt-flag" style="background:${bad?'#e11d48':'#059669'}">${bad?'✗':'✓'}</span>`:''}</div>`; }).join('');
+  document.querySelectorAll('#ptChain .pt-b').forEach(e=>e.onclick=()=>{ ptSel=Number(e.dataset.id); ptRender(); });
+  const b=sc.blocks.find(x=>x.id===ptSel);
+  if(b){ const m=PT_BLK[b.id]||{n:'#'+b.id}, ck=ptCheck(b), known=!!PT_PAR[b.id+':'+b.model];
+    $('ptBlkTitle').innerHTML=`${m.n}1 · ${ptModelName(b)} · <span style="color:${b.on?'#34d399':'#fb7185'}">${b.on?'ON':'OFF'}</span>`+(known?'':' <span class="hint">(nama knob model ini belum dipetakan)</span>');
+    $('ptKnobs').innerHTML=ptNames(b).map((nm,i)=>ptKnob(b.vals[i],nm,ck.find(x=>x.i===i))).join(''); }
+  // keputusan
+  const rows=[]; sc.blocks.forEach(b=>{ const m=PT_BLK[b.id]||{n:'#'+b.id}; const ck=ptCheck(b); if(!ck.length) return;
+    if(!b.on) rows.push(`<div class="pt-row"><i style="color:#f5b301">!</i><span><b>${m.n}1 OFF</b>, tapi ada sasaran untuk blok ini. Hidupkan blok jika perlu.</span></div>`);
+    ck.forEach(x=>rows.push(x.st==='ok'?`<div class="pt-row"><i style="color:#34d399">✓</i><span>${m.n} ${x.name} = <b>${x.v}</b> (sasaran ${x.t.min}–${x.t.max})</span></div>`
+      :`<div class="pt-row"><i style="color:#fb7185">✗</i><span>${m.n} ${x.name} = <b>${x.v}</b> → ${x.st==='lo'?'naikkan':'turunkan'} ke <b>${x.st==='lo'?x.t.min:x.t.max}</b>${x.st==='lo'?' atau lebih':' atau kurang'} (sasaran ${x.t.min}–${x.t.max})</span></div>`)); });
+  const nBad=rows.filter(r=>r.includes('#fb7185')).length;
+  $('ptResult').innerHTML=rows.length?(`<div style="font-weight:900;font-size:18px;margin-bottom:6px;color:${nBad?'#fb7185':'#34d399'}">${nBad?nBad+' setting belum ikut sasaran':'✓ Semua setting ikut sasaran'}</div>`+rows.join('')):'<div class="hint">Belum ada sasaran. Tekan "Jadikan preset ini sasaran" pada preset yang bunyinya kau suka, atau "Ubah sasaran" untuk tetapkan sendiri (contoh delay dan reverb).</div>';
+  if($('ptTgtEd').style.display!=='none') ptTgtUI();
+}
+function ptTgtUI(){
+  const sc=PT.scenes[ptScene], tg=S.ptTgt||{}, rows=[];
+  sc.blocks.filter(b=>[7,8,11].includes(b.id)||PT_PAR[b.id+':'+b.model]).forEach(b=>{ const m=PT_BLK[b.id]||{n:'#'+b.id};
+    ptNames(b).forEach((nm,i)=>{ const k=ptKey(b,i), t=tg[k]||{}; rows.push(`<tr><td>${m.n}</td><td>${nm}</td><td>${b.vals[i]}</td><td><input type="number" min="0" max="100" data-k="${k}" data-f="min" value="${t.min??''}"></td><td><input type="number" min="0" max="100" data-k="${k}" data-f="max" value="${t.max??''}"></td></tr>`); }); });
+  $('ptTgtEd').innerHTML=`<div class="pt-bt">Sasaran (kosongkan untuk tidak disemak)</div><table><tr><th>Blok</th><th>Knob</th><th>Sekarang</th><th>Min</th><th>Maks</th></tr>${rows.join('')}</table><div class="row" style="margin-top:10px;gap:8px"><button type="button" id="ptTgtClear">Padam semua sasaran</button></div>`;
+  $('ptTgtEd').querySelectorAll('input').forEach(inp=>inp.onchange=()=>{ const k=inp.dataset.k, T=S.ptTgt=S.ptTgt||{}, o=T[k]||{}; const v=inp.value===''?null:Math.max(0,Math.min(100,Number(inp.value))); o[inp.dataset.f]=v;
+    if(o.min==null&&o.max==null) delete T[k]; else { if(o.min==null) o.min=0; if(o.max==null) o.max=100; if(o.min>o.max){ if(inp.dataset.f==='max') o.min=o.max; else o.max=o.min; } T[k]=o; } save(); ptRender(); });
+  $('ptTgtClear').onclick=()=>{ S.ptTgt={}; save(); ptRender(); };
+}
+async function ptLoad(f){
+  try{ PT=ptParse(await f.arrayBuffer(),f.name); ptScene=0; ptSel=null; ptRender(); toast('Preset dibaca: '+(PT.scenes[0]&&PT.scenes[0].name),2500); }
+  catch(e){ toast('Tak dapat baca preset: '+e.message,5000); }
+}
+$('ptFile').onchange=e=>{ const f=e.target.files&&e.target.files[0]; if(f) ptLoad(f); e.target.value=''; };
+['dragover','dragenter'].forEach(ev=>$('patchPanel').addEventListener(ev,e=>{ e.preventDefault(); $('ptDrop').classList.add('over'); }));
+['dragleave','drop'].forEach(ev=>$('patchPanel').addEventListener(ev,e=>{ $('ptDrop').classList.remove('over'); }));
+$('patchPanel').addEventListener('drop',e=>{ e.preventDefault(); const f=e.dataTransfer.files&&e.dataTransfer.files[0]; if(f) ptLoad(f); });
+document.querySelectorAll('#ptScenes button').forEach(b=>b.onclick=()=>{ ptScene=Number(b.dataset.sc); ptRender(); });
+$('ptSetTgt').onclick=()=>{ if(!PT) return; const sc=PT.scenes[ptScene], T={}; sc.blocks.filter(b=>b.on&&[7,8,11].includes(b.id)).forEach(b=>ptNames(b).forEach((nm,i)=>{ const v=b.vals[i]; T[ptKey(b,i)]={min:Math.max(0,v-5),max:Math.min(100,v+5)}; }));
+  S.ptTgt=T; save(); ptRender(); toast('Sasaran disimpan dari '+sc.name+' (delay, reverb, modulation ±5). Buka preset lain untuk semak.',4500); };
+$('ptEditTgt').onclick=()=>{ if(!PT) return; const e=$('ptTgtEd'); e.style.display=e.style.display==='none'?'block':'none'; if(e.style.display==='block') ptTgtUI(); };
 
 // ---------- Sandaran ----------
 function bkExport(){
@@ -2256,7 +2382,7 @@ if(window.innerWidth<=900) $('btnGo').textContent='▶ Mula';
 })();
 
 if(!IS_TOUCHDEV){ $('tabJam').style.display='none'; }
-else { $('tabPractice').style.display='none'; $('tabProg').style.display='none'; }
+else { $('tabPractice').style.display='none'; $('tabProg').style.display='none'; $('tabPatch').style.display='none'; }
 
 // ---------- Jeda Spotify bila rakaman berhenti ----------
 let __quietUrl=null;
