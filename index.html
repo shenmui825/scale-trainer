@@ -787,7 +787,7 @@ registerProcessor('det', Det);
 </script>
 
 <script id="main">
-const VER="1.4.10 (5 Dis 2026)";
+const VER="1.4.11 (5 Dis 2026)";
 const IS_TOUCHDEV=(()=>{ try{ if(navigator.userAgentData&&navigator.userAgentData.mobile) return true; }catch(e){} const ua=navigator.userAgent||''; if(/Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|Kindle/i.test(ua)) return true; if(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1) return true; return false; })();
 document.body.classList.toggle('touchdev',IS_TOUCHDEV);
 const VER_STAGE=/^0\./.test(VER)?"Draf":"Final";
@@ -1960,6 +1960,16 @@ function ptKnob(v,name,chk,ms){
   const col=chk?(chk.st==='ok'?'#34d399':'#fb7185'):'#7fe0dc';
   return `<div class="pt-k"><svg viewBox="0 0 86 86"><path d="M${x0} ${y0} A${r} ${r} 0 1 1 ${x2} ${y2}" fill="none" stroke="#2a3557" stroke-width="7" stroke-linecap="round"/>${v>0?`<path d="M${x0} ${y0} A${r} ${r} 0 ${big} 1 ${x1} ${y1}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round"/>`:''}<text x="43" y="50" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">${v}</text></svg><b>${name}</b>${ms?`<small style="color:#9aa6c8">${ms}</small>`:''}${chk?`<small style="color:${col}">${chk.st==='ok'?'✓ ':'✗ '}${chk.t.min}–${chk.t.max}</small>`:''}</div>`;
 }
+const PT_CAB=/cab|\+\s*amp\s*\+|full ?rig|\bir\b|speaker|4x12|2x12|1x12/i;
+function ptChainChecks(sc){
+  const out=[], amp=sc.blocks.find(b=>b.id===4), ir=sc.blocks.find(b=>b.id===5), irOn=!!(ir&&ir.on);
+  if(!amp||!amp.on) return out;
+  if(!ptIsNam(amp.model)){ if(!irOn) out.push({w:1,t:`AMP1 ialah amp terbina (${PT_AMPS[amp.model]||'model #'+amp.model}) tanpa cabinet. Hidupkan IR1 supaya bunyi tak kasar dan berdesing.`}); }
+  else { const n=(PT.namBy&&PT.namBy[amp.model])||'';
+    if(irOn&&PT_CAB.test(n)) out.push({w:1,t:`IR1 ON, tapi capture NAM "${n}" nampaknya dah termasuk cabinet. Matikan IR1 supaya bunyi tak jadi pekat dan teredam.`});
+    else if(!irOn&&n&&!PT_CAB.test(n)) out.push({w:0,t:`IR1 OFF dengan capture NAM "${n}". Kalau capture ini amp sahaja (tanpa cab), hidupkan IR1.`}); }
+  return out;
+}
 function ptRender(){
   if(!PT){ $('ptBody').style.display='none'; $('ptDrop').style.display='block'; return; }
   $('ptBody').style.display='block'; $('ptDrop').style.display='none';
@@ -1980,8 +1990,9 @@ function ptRender(){
     if(!b.on) rows.push(`<div class="pt-row"><i style="color:#f5b301">!</i><span><b>${m.n}1 OFF</b>, tapi ada sasaran untuk blok ini. Hidupkan blok jika perlu.</span></div>`);
     ck.forEach(x=>{ if(x.tm){ x.vs=`${x.v} (${ptMs(x.v)} ms)`; x.rs=`${x.t.min}–${x.t.max} = ${ptMs(x.t.min)}–${ptMs(x.t.max)} ms`; } else { x.vs=String(x.v); x.rs=`${x.t.min}–${x.t.max}`; } }); ck.forEach(x=>rows.push(x.st==='ok'?`<div class="pt-row"><i style="color:#34d399">✓</i><span>${m.n} ${x.name} = <b>${x.vs}</b> (sasaran ${x.rs})</span></div>`
       :`<div class="pt-row"><i style="color:#fb7185">✗</i><span>${m.n} ${x.name} = <b>${x.vs}</b> → ${x.st==='lo'?'naikkan':'turunkan'} ke <b>${x.st==='lo'?x.t.min:x.t.max}${x.tm?' ('+ptMs(x.st==='lo'?x.t.min:x.t.max)+' ms)':''}</b>${x.st==='lo'?' atau lebih':' atau kurang'} (sasaran ${x.rs})</span></div>`)); });
+  const cc=ptChainChecks(sc).map(c=>`<div class="pt-row"><i style="color:${c.w?'#f5b301':'#7fe0dc'}">${c.w?'⚠':'ℹ'}</i><span>${c.t}</span></div>`).join('');
   const nBad=rows.filter(r=>r.includes('#fb7185')).length;
-  $('ptResult').innerHTML=rows.length?(`<div style="font-weight:900;font-size:18px;margin-bottom:6px;color:${nBad?'#fb7185':'#34d399'}">${nBad?nBad+' setting belum ikut sasaran':'✓ Semua setting ikut sasaran'}</div>`+rows.join('')):'<div class="hint">Belum ada sasaran. Tekan "Jadikan preset ini sasaran" pada preset yang bunyinya kau suka, atau "Ubah sasaran" untuk tetapkan sendiri (contoh delay dan reverb).</div>';
+  $('ptResult').innerHTML=cc+(rows.length?(`<div style="font-weight:900;font-size:18px;margin-bottom:6px;color:${nBad?'#fb7185':'#34d399'}">${nBad?nBad+' setting belum ikut sasaran':'✓ Semua setting ikut sasaran'}</div>`+rows.join('')):'<div class="hint">Belum ada sasaran. Tekan "Jadikan preset ini sasaran" pada preset yang bunyinya kau suka, atau "Ubah sasaran" untuk tetapkan sendiri (contoh delay dan reverb).</div>');
   if($('ptTgtEd').style.display!=='none') ptTgtUI();
 }
 function ptTgtUI(){
