@@ -787,7 +787,7 @@ registerProcessor('det', Det);
 </script>
 
 <script id="main">
-const VER="1.4.8 (5 Dis 2026)";
+const VER="1.4.9 (5 Dis 2026)";
 const IS_TOUCHDEV=(()=>{ try{ if(navigator.userAgentData&&navigator.userAgentData.mobile) return true; }catch(e){} const ua=navigator.userAgent||''; if(/Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|Kindle/i.test(ua)) return true; if(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1) return true; return false; })();
 document.body.classList.toggle('touchdev',IS_TOUCHDEV);
 const VER_STAGE=/^0\./.test(VER)?"Draf":"Final";
@@ -1923,6 +1923,8 @@ function renderProgress(){
 const PT_BLK={1:{n:'GATE',c:'#9aa82a'},2:{n:'CMP',c:'#f2e41b'},3:{n:'EFX',c:'#c9c9c9'},4:{n:'AMP',c:'#e53935'},5:{n:'IR',c:'#b8c4d6'},6:{n:'EQ',c:'#e6e6e6'},7:{n:'DLY',c:'#7fe0dc'},8:{n:'RVB',c:'#b06ad9'},9:{n:'S/R',c:'#b8c4d6'},10:{n:'WAH',c:'#f39c4b'},11:{n:'MOD',c:'#3d6fe8'}};
 const PT_PAR={'1:0':['SENS.','DECAY'],'2:0':['SUSTAIN','LEVEL'],'3:4':['DRIVE','TONE','LEVEL'],'4:98':['INPUT','BASS','MIDDLE','TREBLE','OUTPUT'],'7:1':['E.LEVEL','F.BACK','D.TIME'],'8:1':['DECAY','PRE.D','LIVELINESS','LEVEL'],'8:2':['DECAY','LEVEL'],'11:1':['RATE','DEPTH']};
 const PT_MODEL={1:['Noise Gate','Hum Noise'],2:['Rose Comp','K Comp','Studio Comp'],3:['Distortion+','RC Boost','AC Boost','Dist One','T Screamer','Blues Drv','Morning Drv','Eat Dist','Red Dirt','Crunch','Muff Fuzz','Katana','Red Fuzz','ST Singer','Touch Wah','NOB ODR','Screamer','Crazy Pro OD','Horseman OD','Full-OD HP','Full-OD LP','British OD','Riv Blueflog 1','Riv Blueflog 2','Turbo OD','OD/Dist','80s Dist','90s Heavy Dist','Oct Bassline','Mono Octave'],7:['Analog Delay','Digi Delay','Modulation Delay','Tape Echo','Reverse Delay','Pan Delay','Φ Phi Delay','Stereo Delay'],8:['Room','Hall','Plate','Spring','Shimmer','Damp'],11:['CE-1','CE-2','St.Chorus','Vibrator','Detune','Flanger','Phaser 90','Phaser 100','S.C.F','U-Vibe','Tremolo','Rotary','Harmonist','SCH-1','Pan']}; // nombor dalam fail bermula 0
+const PT_AMPS=["Jazz Clean", "Deluxe Rvb", "Bassmate", "Tweedy", "Twin Rvb", "HiWire", "Cali Crunch", "Class A15", "Class A30", "Plexi 100W", "Plexi 45", "Brit 800", "1987 x 50W", "SLO 100", "Fireman HBE", "Dual Rect", "Die VH4", "Vib King", "Budda", "Mr.Z38", "Princetone", "Brit Blues", "Match D30", "Brit 2000", "Uber HiGain", "Vivo", "Lionstar", "Stageman", "Deluxe Rvb", "Class A30", "Fireman HBE", "PV 5150", "Blues Jr LTD", "Super Cham Clean", "Super Cham Lead", "Twin Custom15", "Hot Road DLX N", "Hot Road DLX D", "Mars JV410 Clean", "Mars JV410 Crunch", "Match DC30", "MB Triple Rect 1", "MB Triple Rect 2", "MB Triple Rect 3", "MB Cali 50 Normal", "ORA Rock 50TH", "TK Fal Rhythm", "TK Fal Lead", "TK Gal60 Rhythm", "TK Gal60 Lead", "T-R Exo15", "T-R GMaster50 1", "T-R GMaster50 2", "T-R DraganLTD", "T-R Studio Plus", "Claymore MKIII 1", "Claymore MKIII 2", "Claymore MKIII 3", "Deezl VH4 HG", "Mars VS 8100 HG", "Mars Asto 50 HG", "MB RA-100 HG", "ORA Dual Dark 1", "ORA Dual Dark 2", "Randl Satan HG 1", "Randl Satan HG 2", "Riv Knuckle Tre", "AGL DB700 Bass", "AMG SVT Pro Bass", "MB Walk Bass", "XTC Blue", "XTC Red"]; // amp terbina #1-#72 = model 0-71 (andaian)
+const PT_NAM0=98, ptIsNam=m=>m>=98&&m<128; // user amp NAM #73-#102 = model 98-127
 const PT_SCENE0=0x50, PT_STRIDE=0x157;
 // D.TIME DLY model 1: 0→80ms, 50→503ms, 68→673ms, 100→1000ms (disahkan dari NUX Audio app)
 const ptMs=v=>{ const x=v/100; return Math.round(80+920*(0.8391*x+0.1609*x*x)); };
@@ -1939,12 +1941,14 @@ function ptParse(buf,fname){
     for(let k=0;k<14;k++){ const o=b+k*18, id=d[o+1]; if(!id||id>15) continue; blocks.push({on:d[o]===1,id,model:d[o+2],vals:Array.from(d.slice(o+3,o+18)),slot:k}); }
     scenes.push({name:txt(b+0x13e,b+0x14e),tempo:d[b+0x123],blocks});
   }
-  let nam=''; for(let i=0;i<Math.min(d.length,8000)-4;i++){ if(d[i]===73&&d[i+1]===77&&d[i+2]===71&&d[i+3]===95){ nam=txt(i+8,i+40).trim(); break; } }
-  return {file:fname,scenes,nam};
+  const names=[]; for(let i=0;i<d.length-4;i++){ if(d[i]===73&&d[i+1]===77&&d[i+2]===71&&d[i+3]===95){ names.push(txt(i+8,i+40).trim()); i+=40; } }
+  const order=[]; scenes.forEach(sc=>sc.blocks.forEach(b=>{ if(b.id===4&&ptIsNam(b.model)&&!order.includes(b.model)) order.push(b.model); }));
+  const namBy={}; order.forEach((m,i)=>{ if(names[i]) namBy[m]=names[i]; });
+  return {file:fname,scenes,nam:names[0]||'',namBy};
 }
-function ptNames(b){ const k=b.id+':'+b.model; if(PT_PAR[k]) return PT_PAR[k]; let last=-1; b.vals.forEach((v,i)=>{ if(v) last=i; }); return b.vals.slice(0,Math.max(1,last+1)).map((_,i)=>'P'+(i+1)); }
-function ptModelName(b){ if(b.id===4&&b.model===98) return 'NAM Loader'+(PT.nam?': '+PT.nam:''); if(PT_MODEL[b.id]&&PT_MODEL[b.id][b.model]) return PT_MODEL[b.id][b.model]; if(b.id===4) return 'Amp model #'+b.model; return 'Model #'+b.model; }
-const ptKey=(b,i)=>b.id+':'+b.model+':'+i;
+function ptNames(b){ const k=b.id+':'+(b.id===4&&ptIsNam(b.model)?98:b.model); if(PT_PAR[k]) return PT_PAR[k]; let last=-1; b.vals.forEach((v,i)=>{ if(v) last=i; }); return b.vals.slice(0,Math.max(1,last+1)).map((_,i)=>'P'+(i+1)); }
+function ptModelName(b){ if(b.id===4&&ptIsNam(b.model)){ const n=PT.namBy&&PT.namBy[b.model]; return 'NAM #'+(b.model-PT_NAM0+73)+(n?': '+n:''); } if(b.id===4&&PT_AMPS[b.model]) return PT_AMPS[b.model]+' (amp terbina)'; if(PT_MODEL[b.id]&&PT_MODEL[b.id][b.model]) return PT_MODEL[b.id][b.model]; if(b.id===4) return 'Amp model #'+b.model; return 'Model #'+b.model; }
+const ptKey=(b,i)=>b.id+':'+(b.id===4&&ptIsNam(b.model)?98:b.model)+':'+i;
 function ptCheck(b){ // -> [{i,name,v,st:'ok'|'lo'|'hi',t}]
   const tg=S.ptTgt||{}, out=[]; ptNames(b).forEach((nm,i)=>{ const t=tg[ptKey(b,i)]; if(!t) return; const v=b.vals[i], tm=ptIsTime(b,i); out.push({i,name:nm,v,t,tm,st:v<t.min?'lo':v>t.max?'hi':'ok'}); }); return out;
 }
@@ -1960,14 +1964,14 @@ function ptRender(){
   $('ptBody').style.display='block'; $('ptDrop').style.display='none';
   const sc=PT.scenes[ptScene]||PT.scenes[0];
   $('ptName').textContent=sc.name||'(tanpa nama)'; $('ptFileName').textContent=PT.file;
-  $('ptMeta').textContent=`♩ = ${sc.tempo} · ${sc.blocks.filter(b=>b.on).length} blok aktif`+(PT.nam?' · Amp: '+PT.nam:'');
+  $('ptMeta').textContent=`♩ = ${sc.tempo} · ${sc.blocks.filter(b=>b.on).length} blok aktif`+(()=>{ const a=sc.blocks.find(x=>x.id===4); return a?' · Amp: '+ptModelName(a):''; })();
   document.querySelectorAll('#ptScenes button').forEach(b=>b.classList.toggle('on',Number(b.dataset.sc)===ptScene));
   if(ptSel===null||!sc.blocks.find(b=>b.id===ptSel)) ptSel=(sc.blocks.find(b=>b.id===7)||sc.blocks[0]||{}).id;
   $('ptChain').innerHTML=sc.blocks.map(b=>{ const m=PT_BLK[b.id]||{n:'#'+b.id,c:'#999'}, ck=ptCheck(b), bad=ck.some(x=>x.st!=='ok');
     return `<div class="pt-b ${b.on?'':'off'} ${b.id===ptSel?'sel':''}" data-id="${b.id}" style="background:${m.c}">${m.n}1<small>${PT_MODEL[b.id]&&PT_MODEL[b.id][b.model]?PT_MODEL[b.id][b.model].replace(' Delay',''):(b.on?'ON':'OFF')}</small>${ck.length?`<span class="pt-flag" style="background:${bad?'#e11d48':'#059669'}">${bad?'✗':'✓'}</span>`:''}</div>`; }).join('');
   document.querySelectorAll('#ptChain .pt-b').forEach(e=>e.onclick=()=>{ ptSel=Number(e.dataset.id); ptRender(); });
   const b=sc.blocks.find(x=>x.id===ptSel);
-  if(b){ const m=PT_BLK[b.id]||{n:'#'+b.id}, ck=ptCheck(b), known=!!PT_PAR[b.id+':'+b.model];
+  if(b){ const m=PT_BLK[b.id]||{n:'#'+b.id}, ck=ptCheck(b), known=!!PT_PAR[b.id+':'+(b.id===4&&ptIsNam(b.model)?98:b.model)];
     $('ptBlkTitle').innerHTML=`${m.n}1 · ${ptModelName(b)} · <span style="color:${b.on?'#34d399':'#fb7185'}">${b.on?'ON':'OFF'}</span>`+(known?'':' <span class="hint">(nama knob model ini belum dipetakan)</span>');
     $('ptKnobs').innerHTML=ptNames(b).map((nm,i)=>ptKnob(b.vals[i],nm,ck.find(x=>x.i===i),ptIsTime(b,i)?ptMs(b.vals[i]):0)).join(''); }
   // keputusan
