@@ -787,7 +787,7 @@ registerProcessor('det', Det);
 </script>
 
 <script id="main">
-const VER="1.4.7 (5 Dis 2026)";
+const VER="1.4.8 (5 Dis 2026)";
 const IS_TOUCHDEV=(()=>{ try{ if(navigator.userAgentData&&navigator.userAgentData.mobile) return true; }catch(e){} const ua=navigator.userAgent||''; if(/Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|Kindle/i.test(ua)) return true; if(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1) return true; return false; })();
 document.body.classList.toggle('touchdev',IS_TOUCHDEV);
 const VER_STAGE=/^0\./.test(VER)?"Draf":"Final";
@@ -1921,8 +1921,8 @@ function renderProgress(){
 // ---------- Semak Patch (MG-50Li .mg50Preset) ----------
 // Format disahkan dengan preset PojieClean: 3 scene, setiap scene 14 slot x 18 bait [on][blok][model][nilai...]
 const PT_BLK={1:{n:'GATE',c:'#9aa82a'},2:{n:'CMP',c:'#f2e41b'},3:{n:'EFX',c:'#c9c9c9'},4:{n:'AMP',c:'#e53935'},5:{n:'IR',c:'#b8c4d6'},6:{n:'EQ',c:'#e6e6e6'},7:{n:'DLY',c:'#7fe0dc'},8:{n:'RVB',c:'#b06ad9'},9:{n:'S/R',c:'#b8c4d6'},10:{n:'WAH',c:'#f39c4b'},11:{n:'MOD',c:'#3d6fe8'}};
-const PT_PAR={'1:0':['SENS.','DECAY'],'2:0':['SUSTAIN','LEVEL'],'4:98':['INPUT','BASS','MIDDLE','TREBLE','OUTPUT'],'7:1':['E.LEVEL','F.BACK','D.TIME'],'8:1':['DECAY','PRE.D','LIVELINESS','LEVEL'],'8:2':['DECAY','LEVEL'],'11:1':['RATE','DEPTH']};
-const PT_MODEL={1:['Noise Gate','Hum Noise'],2:['Rose Comp','K Comp','Studio Comp'],7:['Analog Delay','Digi Delay','Modulation Delay','Tape Echo','Reverse Delay','Pan Delay','Φ Phi Delay','Stereo Delay'],8:['Room','Hall','Plate','Spring','Shimmer','Damp'],11:['CE-1','CE-2','St.Chorus','Vibrator','Detune','Flanger','Phaser 90','Phaser 100','S.C.F','U-Vibe','Tremolo','Rotary','Harmonist','SCH-1','Pan']}; // nombor dalam fail bermula 0
+const PT_PAR={'1:0':['SENS.','DECAY'],'2:0':['SUSTAIN','LEVEL'],'3:4':['DRIVE','TONE','LEVEL'],'4:98':['INPUT','BASS','MIDDLE','TREBLE','OUTPUT'],'7:1':['E.LEVEL','F.BACK','D.TIME'],'8:1':['DECAY','PRE.D','LIVELINESS','LEVEL'],'8:2':['DECAY','LEVEL'],'11:1':['RATE','DEPTH']};
+const PT_MODEL={1:['Noise Gate','Hum Noise'],2:['Rose Comp','K Comp','Studio Comp'],3:['Distortion+','RC Boost','AC Boost','Dist One','T Screamer','Blues Drv','Morning Drv','Eat Dist','Red Dirt','Crunch','Muff Fuzz','Katana','Red Fuzz','ST Singer','Touch Wah','NOB ODR','Screamer','Crazy Pro OD','Horseman OD','Full-OD HP','Full-OD LP','British OD','Riv Blueflog 1','Riv Blueflog 2','Turbo OD','OD/Dist','80s Dist','90s Heavy Dist','Oct Bassline','Mono Octave'],7:['Analog Delay','Digi Delay','Modulation Delay','Tape Echo','Reverse Delay','Pan Delay','Φ Phi Delay','Stereo Delay'],8:['Room','Hall','Plate','Spring','Shimmer','Damp'],11:['CE-1','CE-2','St.Chorus','Vibrator','Detune','Flanger','Phaser 90','Phaser 100','S.C.F','U-Vibe','Tremolo','Rotary','Harmonist','SCH-1','Pan']}; // nombor dalam fail bermula 0
 const PT_SCENE0=0x50, PT_STRIDE=0x157;
 // D.TIME DLY model 1: 0→80ms, 50→503ms, 68→673ms, 100→1000ms (disahkan dari NUX Audio app)
 const ptMs=v=>{ const x=v/100; return Math.round(80+920*(0.8391*x+0.1609*x*x)); };
